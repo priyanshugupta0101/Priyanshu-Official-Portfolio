@@ -86,9 +86,10 @@ export default function App() {
     if (prefersReduced) return;
 
     const lenis = new Lenis({
-      lerp: 0.08,
+      duration: 1.2,
+      easing: (t) => Math.min(1, 1.001 - Math.pow(2, -10 * t)),
       smoothWheel: true,
-      wheelMultiplier: 0.95,
+      touchMultiplier: 2,
     });
     lenisRef.current = lenis;
 
@@ -211,131 +212,190 @@ export default function App() {
 
       <main>
         {/* ================================================================
-            1. HERO — MODELED DIRECTLY AFTER ahtesham-official.vercel.app
-               Translucent atmospheric portrait layered BEHIND the hero text
-               + interactive 3D crimson glass-block wall + stacked hover name
+            1. HERO — REFERENCE-MATCHED COMPOSITION (ahtesham-official.vercel.app)
+               Crisp cutout portrait on dark obsidian + corner crimson studio glow
+               Desktop: large visible left portrait + twin vertical letter columns
+               Mobile: visible portrait behind centered single-line PRIYANSHU
         ================================================================ */}
         <section
           id="hero"
           ref={heroSectionRef}
-          className="relative flex min-h-screen w-full items-center overflow-hidden bg-[#060607] pt-24 pb-16"
+          className="corner-red-gradient relative flex min-h-screen w-full items-center overflow-hidden"
         >
-          {/* Ambient 3D crimson architectural glass-block backdrop */}
+          {/* Subtle live 3D light texture behind studio portrait */}
           <div
             aria-hidden="true"
-            className="pointer-events-none absolute inset-0 z-0 opacity-50"
+            className="pointer-events-none absolute inset-0 z-0 opacity-[0.16]"
           >
             <HeroScene3D scrollProgress={heroScroll} />
           </div>
 
-          {/* Translucent Atmospheric Portrait — BEHIND text on all viewports */}
-          <div
-            aria-hidden="true"
-            className="pointer-events-none absolute inset-0 z-[1] flex items-end justify-center overflow-hidden lg:justify-start"
-          >
-            <div
-              className="relative flex h-full w-full items-end justify-center will-change-transform lg:w-[62%] lg:justify-start lg:-translate-x-10"
-              style={{
-                transform: `translate3d(0, ${(heroScroll * 32).toFixed(1)}px, 0)`,
-              }}
-            >
-              <img
-                src={ASSETS.portrait}
-                alt="Priyanshu Ishwarchand Gupta"
-                referrerPolicy="no-referrer"
-                className="h-[88%] max-h-[820px] w-auto max-w-none object-contain object-bottom opacity-[0.28] drop-shadow-[0_24px_60px_rgba(0,0,0,0.9)] sm:opacity-[0.34] lg:h-[94%] lg:opacity-[0.42]"
-                style={{
-                  maskImage:
-                    'linear-gradient(to top, transparent 0%, rgba(0,0,0,0.92) 24%, rgba(0,0,0,1) 68%, rgba(0,0,0,0.85) 100%)',
-                  WebkitMaskImage:
-                    'linear-gradient(to top, transparent 0%, rgba(0,0,0,0.92) 24%, rgba(0,0,0,1) 68%, rgba(0,0,0,0.85) 100%)',
-                }}
-              />
-            </div>
-          </div>
-
-          {/* Corner crimson glow + obsidian fade vignette melting portrait into canvas */}
-          <div
-            aria-hidden="true"
-            className="pointer-events-none absolute inset-0 z-[2]"
-            style={{
-              background:
-                'radial-gradient(circle at 18% 82%, rgba(220,20,60,0.3) 0%, transparent 45%), radial-gradient(circle at 86% 18%, rgba(220,20,60,0.22) 0%, transparent 44%), linear-gradient(90deg, rgba(6,6,7,0.12) 0%, rgba(6,6,7,0.52) 55%, rgba(6,6,7,0.82) 100%), linear-gradient(180deg, rgba(6,6,7,0.35) 0%, rgba(6,6,7,0.1) 52%, #060607 100%)',
-            }}
-          />
-
-          {/* Interactive giant crimson letter echo on hover (signature Ahtesham effect) */}
+          {/* Interactive giant crimson letter echo on hover */}
           {hoveredChar && (
             <div
               aria-hidden="true"
-              className="pointer-events-none absolute z-[3] hidden -translate-x-1/2 -translate-y-1/2 select-none lg:flex"
+              className="pointer-events-none absolute z-[4] hidden -translate-x-1/2 -translate-y-1/2 select-none lg:flex"
               style={{ left: `${hoveredChar.x}px`, top: `${hoveredChar.y}px` }}
             >
-              <span className="font-display text-[clamp(16rem,28vw,34rem)] font-extrabold leading-none text-[#DC143C]/14 transition-all duration-200">
+              <span className="font-display text-[clamp(18rem,30vw,36rem)] font-extrabold leading-none text-[#DC143C]/12 transition-all duration-200">
                 {hoveredChar.char}
               </span>
             </div>
           )}
 
-          {/* Foreground Hero Copy & Stacked Interactive Name */}
-          <div className="relative z-10 mx-auto flex w-full max-w-[1380px] flex-col items-center justify-center px-6 text-center lg:items-end lg:px-12 lg:text-right">
-            <p className="font-mono text-xs tracking-[0.22em] text-neutral-300">
-              TCET MUMBAI · B.E. INFORMATION TECHNOLOGY
-            </p>
-
+          {/* MOBILE & TABLET LAYOUT (< lg): Clear portrait behind centered single-line name */}
+          <div className="relative flex min-h-screen w-full flex-col items-center justify-between px-6 pt-28 pb-12 lg:hidden">
             <div
-              className="mt-5 select-none"
-              onMouseLeave={() => setHoveredChar(null)}
+              aria-hidden="true"
+              className="pointer-events-none absolute inset-0 z-[1] flex items-end justify-center overflow-hidden"
             >
-              <h1 className="font-display text-[clamp(3.2rem,8.4vw,7.4rem)] font-extrabold leading-[0.93] tracking-[-0.04em] text-white drop-shadow-[0_10px_36px_rgba(0,0,0,0.85)]">
-                <span className="block">
-                  {HERO_FIRST.map((ch, i) => (
-                    <span
-                      key={`f-${i}`}
-                      onMouseEnter={(e) => handleLetterEnter(e, ch)}
-                      className="inline-block transition-colors duration-150 hover:text-[#DC143C] cursor-default"
-                    >
-                      {ch}
-                    </span>
-                  ))}
-                </span>
-                <span className="mt-1 block text-[#DC143C] drop-shadow-[0_6px_30px_rgba(220,20,60,0.38)]">
-                  {HERO_LAST.map((ch, i) => (
-                    <span
-                      key={`l-${i}`}
-                      onMouseEnter={(e) => handleLetterEnter(e, ch)}
-                      className="inline-block transition-colors duration-150 hover:text-white cursor-default"
-                    >
-                      {ch}
-                    </span>
-                  ))}
-                </span>
-              </h1>
+              <img
+                src={ASSETS.portrait}
+                alt=""
+                referrerPolicy="no-referrer"
+                className="h-[88%] max-h-[680px] w-auto max-w-none object-contain object-bottom opacity-[0.55] drop-shadow-[0_24px_60px_rgba(0,0,0,0.92)]"
+              />
+              <div
+                className="absolute inset-0"
+                style={{
+                  background:
+                    'linear-gradient(to top, #060607 0%, rgba(6,6,7,0.52) 28%, rgba(6,6,7,0.12) 60%, rgba(6,6,7,0.22) 100%)',
+                }}
+              />
             </div>
 
-            <p className="mt-6 max-w-lg text-[15px] leading-relaxed text-neutral-200/90 lg:text-right">
-              Founder of a media &amp; digital-services agency serving 10 clients and
-              7th place (Top 10) finalist at the IIT Bombay Atomic Hackathon — building
-              across web, AR/QR menus, AI-assisted prototyping, and ESP32 hardware.
-            </p>
+            <div className="relative z-10 w-full text-center">
+              <p className="font-mono text-[11px] tracking-[0.22em] text-neutral-300">
+                TCET MUMBAI · IT ENGINEERING
+              </p>
+            </div>
 
-            <div className="mt-9 flex w-full max-w-md flex-col gap-3.5 sm:flex-row lg:justify-end">
+            <div className="relative z-10 my-auto flex flex-col items-center text-center select-none">
+              <h1 className="font-display flex flex-col items-center font-extrabold leading-[0.94] tracking-[-0.035em] drop-shadow-[0_12px_36px_rgba(0,0,0,0.9)]">
+                <span className="whitespace-nowrap text-[clamp(2.45rem,11.2vw,5.4rem)] text-white">
+                  PRIYANSHU
+                </span>
+                <span className="mt-1 whitespace-nowrap text-[clamp(2.9rem,12.5vw,6rem)] text-[#DC143C] drop-shadow-[0_6px_30px_rgba(220,20,60,0.4)]">
+                  GUPTA
+                </span>
+              </h1>
+              <p className="mt-4 max-w-sm text-sm leading-relaxed text-neutral-200/90">
+                Digital-services agency founder &amp; IIT Bombay Atomic Hackathon Top 10 finalist.
+              </p>
+            </div>
+
+            <div className="relative z-10 flex w-full max-w-sm flex-col gap-3 sm:flex-row">
               <a
                 href="#projects"
-                className="inline-flex flex-1 items-center justify-center gap-2 rounded-xl bg-[#DC143C] px-6 py-3.5 text-xs font-bold tracking-[0.16em] text-white shadow-[0_0_28px_rgba(220,20,60,0.38)] transition-colors duration-200 hover:bg-[#b51031] whitespace-nowrap"
+                className="inline-flex flex-1 items-center justify-center gap-2 rounded-xl bg-[#DC143C] px-5 py-3.5 text-xs font-bold tracking-[0.15em] text-white shadow-[0_0_28px_rgba(220,20,60,0.38)] transition-colors hover:bg-[#b51031] whitespace-nowrap"
               >
                 <span>01. Explore Work</span>
                 <ArrowUpRight className="h-3.5 w-3.5" />
               </a>
               <a
                 href="#about"
-                className="inline-flex flex-1 items-center justify-center gap-2 rounded-xl border border-white/20 bg-black/55 px-6 py-3.5 text-xs font-bold tracking-[0.16em] text-neutral-200 transition-colors duration-200 hover:border-[#DC143C]/65 hover:text-white whitespace-nowrap"
+                className="inline-flex flex-1 items-center justify-center gap-2 rounded-xl border border-white/20 bg-black/60 px-5 py-3.5 text-xs font-bold tracking-[0.15em] text-neutral-200 transition-colors hover:border-[#DC143C]/65 hover:text-white whitespace-nowrap"
               >
                 <span>02. About Me</span>
                 <ArrowDown className="h-3.5 w-3.5" />
               </a>
             </div>
           </div>
+
+          {/* DESKTOP LAYOUT (lg+): Sharp left portrait + twin vertical interactive letter columns */}
+          <div className="relative z-10 mx-auto hidden min-h-screen w-full max-w-[90rem] items-center justify-between px-8 xl:px-14 lg:flex">
+            {/* Left half: completely unobstructed, crisp studio cutout portrait */}
+            <div className="relative flex h-screen w-[54%] items-end justify-center pt-16">
+              <div
+                className="relative flex h-full w-full items-end justify-center will-change-transform"
+                style={{
+                  transform: `translate3d(0, ${(heroScroll * 36).toFixed(1)}px, 0)`,
+                }}
+              >
+                <img
+                  src={ASSETS.portrait}
+                  alt="Priyanshu Ishwarchand Gupta"
+                  referrerPolicy="no-referrer"
+                  className="h-[88vh] max-h-[860px] w-auto object-contain object-bottom opacity-[0.9] drop-shadow-[0_24px_65px_rgba(0,0,0,0.92)]"
+                />
+              </div>
+            </div>
+
+            {/* Right half: Twin vertical interactive letter columns + clean actions below */}
+            <div className="relative z-30 flex min-h-screen w-[46%] flex-col items-end justify-center gap-7 pt-20 pb-10 pr-2 xl:pr-6">
+              <div
+                className="flex items-center justify-end gap-8 select-none xl:gap-12"
+                onMouseLeave={() => setHoveredChar(null)}
+              >
+                <div
+                  aria-label="PRIYANSHU"
+                  className="font-display flex flex-col items-center font-extrabold uppercase leading-[0.96] tracking-[0.06em] text-white"
+                >
+                  {HERO_FIRST.map((ch, i) => (
+                    <span
+                      key={`vf-${i}`}
+                      onMouseEnter={(e) => handleLetterEnter(e, ch)}
+                      className="cursor-pointer py-[1px] text-[clamp(2rem,3.6vw,3.6rem)] transition-all duration-200 hover:scale-125 hover:text-[#DC143C]"
+                    >
+                      {ch}
+                    </span>
+                  ))}
+                </div>
+
+                <div
+                  aria-hidden="true"
+                  className="h-64 w-[2px] rounded-full bg-gradient-to-b from-transparent via-[#DC143C] to-transparent xl:h-[22rem]"
+                />
+
+                <div
+                  aria-label="GUPTA"
+                  className="font-display flex flex-col items-center font-extrabold uppercase leading-[1.04] tracking-[0.06em] text-[#DC143C]"
+                >
+                  {HERO_LAST.map((ch, i) => (
+                    <span
+                      key={`vl-${i}`}
+                      onMouseEnter={(e) => handleLetterEnter(e, ch)}
+                      className="cursor-pointer py-[2px] text-[clamp(2.9rem,5.2vw,5rem)] transition-all duration-200 hover:scale-125 hover:text-white"
+                    >
+                      {ch}
+                    </span>
+                  ))}
+                </div>
+              </div>
+
+              <div className="flex flex-col items-end gap-3.5 text-right">
+                <p className="font-mono text-[11px] tracking-[0.22em] text-neutral-300">
+                  TCET MUMBAI · FOUNDER &amp; IT ENGINEER
+                </p>
+                <div className="flex items-center gap-3">
+                  <a
+                    href="#projects"
+                    className="inline-flex items-center justify-center gap-2 rounded-xl bg-[#DC143C] px-5 py-3 text-xs font-bold tracking-[0.14em] text-white shadow-[0_0_28px_rgba(220,20,60,0.4)] transition-colors hover:bg-[#b51031] whitespace-nowrap"
+                  >
+                    <span>Explore Work</span>
+                    <ArrowUpRight className="h-3.5 w-3.5" />
+                  </a>
+                  <a
+                    href="#about"
+                    className="inline-flex items-center justify-center gap-2 rounded-xl border border-white/25 bg-black/65 px-5 py-3 text-xs font-bold tracking-[0.14em] text-neutral-100 transition-colors hover:border-[#DC143C]/70 hover:text-white whitespace-nowrap"
+                  >
+                    <span>About Me</span>
+                    <ArrowDown className="h-3.5 w-3.5" />
+                  </a>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          {/* Subtle bottom obsidian blend melting hero floor cleanly into next section */}
+          <div
+            aria-hidden="true"
+            className="pointer-events-none absolute inset-x-0 bottom-0 z-[5] h-28"
+            style={{
+              background:
+                'linear-gradient(to top, #08080A 0%, rgba(8,8,10,0.45) 48%, transparent 100%)',
+            }}
+          />
         </section>
 
         {/* ================================================================
@@ -940,7 +1000,7 @@ export default function App() {
         <div className="mx-auto max-w-[1440px] px-4 pb-2">
           <p
             aria-hidden="true"
-            className="font-display select-none text-center text-[clamp(2.4rem,9.2vw,9.2rem)] font-extrabold leading-[0.88] tracking-[-0.045em] text-white"
+            className="font-display select-none whitespace-nowrap text-center text-[clamp(2rem,8.4vw,8.8rem)] font-extrabold leading-[0.88] tracking-[-0.045em] text-white"
           >
             PRIYANSHU GUPTA
           </p>

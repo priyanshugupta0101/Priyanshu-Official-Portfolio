@@ -56,6 +56,19 @@
   background-size: 100% 100%, 72px 72px, 72px 72px;
 }
 
+.font-sixcaps {
+  font-family: "Six Caps", Impact, ui-sans-serif, sans-serif;
+}
+
+/* Clean pure-black studio hero with subtle corner crimson blooms (reference-matched) */
+.corner-red-gradient {
+  background-color: #050506;
+  background-image:
+    radial-gradient(circle at 12% 88%, rgba(220, 20, 60, 0.34) 0%, rgba(120, 10, 28, 0.14) 28%, transparent 54%),
+    radial-gradient(circle at 92% 14%, rgba(220, 20, 60, 0.24) 0%, rgba(120, 10, 28, 0.1) 24%, transparent 48%),
+    radial-gradient(circle at 30% 42%, rgba(220, 20, 60, 0.14) 0%, transparent 42%);
+}
+
 .crimson-card-backdrop {
   background-color: #110306;
   background-image:
