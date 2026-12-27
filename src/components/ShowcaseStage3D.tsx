@@ -115,21 +115,37 @@ export function ShowcaseStage3D() {
       roughness: 0.28,
       metalness: 0.9,
     });
-    const crimsonMetal = new THREE.MeshStandardMaterial({
-      color: 0xdc2626,
-      roughness: 0.24,
-      metalness: 0.65,
-      emissive: 0x450a0a,
-      emissiveIntensity: 0.9,
+    const coreShellMat = new THREE.MeshPhysicalMaterial({
+      color: 0x17181c,
+      roughness: 0.22,
+      metalness: 0.92,
+      clearcoat: 0.75,
+      clearcoatRoughness: 0.16,
+    });
+    const crimsonMetal = new THREE.MeshPhysicalMaterial({
+      color: 0xdc143c,
+      roughness: 0.2,
+      metalness: 0.7,
+      clearcoat: 0.9,
+      clearcoatRoughness: 0.14,
+      emissive: 0x520816,
+      emissiveIntensity: 0.95,
+    });
+    const rubyGlowMat = new THREE.MeshStandardMaterial({
+      color: 0xff3b5c,
+      roughness: 0.15,
+      metalness: 0.2,
+      emissive: 0xdc143c,
+      emissiveIntensity: 2.2,
     });
     const chrome = new THREE.MeshStandardMaterial({
-      color: 0xd4d4d8,
-      roughness: 0.16,
-      metalness: 0.95,
+      color: 0xe2e4e9,
+      roughness: 0.14,
+      metalness: 0.97,
     });
     const glassMat = new THREE.MeshPhysicalMaterial({
       color: 0xffffff,
-      roughness: 0.1,
+      roughness: 0.08,
       metalness: 0,
       transparent: true,
       opacity: 0.22,
@@ -142,63 +158,120 @@ export function ShowcaseStage3D() {
     scene.add(coreGroup);
 
     const outerRing = new THREE.Mesh(
-      new THREE.TorusGeometry(2.05, 0.045, 20, 120),
+      new THREE.TorusGeometry(2.05, 0.052, 24, 140),
       brushedDark,
     );
     outerRing.rotation.x = Math.PI * 0.36;
     coreGroup.add(outerRing);
 
+    // Machined radial index lugs around outer ring
+    const lugCount = 24;
+    const lugGeo = new THREE.CylinderGeometry(0.018, 0.022, 0.13, 12);
+    const lugs = new THREE.InstancedMesh(lugGeo, chrome, lugCount);
+    for (let i = 0; i < lugCount; i++) {
+      const a = (i / lugCount) * Math.PI * 2;
+      _dummy.position.set(Math.cos(a) * 2.05, Math.sin(a) * 2.05, 0);
+      _dummy.rotation.set(0, 0, a + Math.PI / 2);
+      _dummy.scale.setScalar(i % 6 === 0 ? 1.45 : 0.9);
+      _dummy.updateMatrix();
+      lugs.setMatrixAt(i, _dummy.matrix);
+    }
+    lugs.instanceMatrix.needsUpdate = true;
+    outerRing.add(lugs);
+
     const midRing = new THREE.Mesh(
-      new THREE.TorusGeometry(1.62, 0.025, 16, 100),
+      new THREE.TorusGeometry(1.62, 0.028, 20, 120),
       crimsonMetal,
     );
     midRing.rotation.set(Math.PI * 0.42, 0.55, 0.2);
     coreGroup.add(midRing);
 
     const innerRing = new THREE.Mesh(
-      new THREE.TorusGeometry(1.18, 0.02, 16, 90),
+      new THREE.TorusGeometry(1.18, 0.022, 20, 100),
       chrome,
     );
     innerRing.rotation.set(-Math.PI * 0.38, 0.3, 0);
     coreGroup.add(innerRing);
 
-    // Central faceted obsidian crystal / core shell
+    // Machined multi-layered core housing with recessed ruby crystal
     const coreShell = new THREE.Mesh(
-      new THREE.IcosahedronGeometry(0.68, 1),
-      brushedDark,
+      new THREE.IcosahedronGeometry(0.66, 2),
+      coreShellMat,
     );
     coreGroup.add(coreShell);
 
+    const coreCollar = new THREE.Mesh(
+      new THREE.TorusGeometry(0.69, 0.024, 16, 64),
+      chrome,
+    );
+    coreCollar.rotation.x = Math.PI / 2;
+    coreShell.add(coreCollar);
+
     const innerGlow = new THREE.Mesh(
-      new THREE.OctahedronGeometry(0.36, 0),
-      crimsonMetal,
+      new THREE.OctahedronGeometry(0.38, 1),
+      rubyGlowMat,
     );
     coreGroup.add(innerGlow);
 
     const glassHalo = new THREE.Mesh(
-      new THREE.SphereGeometry(0.92, 32, 32),
+      new THREE.SphereGeometry(0.94, 40, 40),
       glassMat,
     );
     glassHalo.renderOrder = 2;
     coreGroup.add(glassHalo);
 
-    // Instanced orbital precision nodes (28 nodes)
+    // Realistic beveled hexagonal precision hardware modules (28 assemblies)
     const nodeCount = 28;
-    const nodeGeo = new THREE.BoxGeometry(0.11, 0.11, 0.11);
-    const nodeMat = new THREE.MeshStandardMaterial({
-      color: 0xffffff,
-      roughness: 0.25,
-      metalness: 0.7,
+    const hexShape = new THREE.Shape();
+    const hr = 0.068;
+    for (let s = 0; s < 6; s++) {
+      const ang = (s / 6) * Math.PI * 2;
+      const hx = Math.cos(ang) * hr;
+      const hy = Math.sin(ang) * hr;
+      if (s === 0) hexShape.moveTo(hx, hy);
+      else hexShape.lineTo(hx, hy);
+    }
+    hexShape.closePath();
+
+    const moduleGeo = new THREE.ExtrudeGeometry(hexShape, {
+      depth: 0.056,
+      bevelEnabled: true,
+      bevelThickness: 0.018,
+      bevelSize: 0.014,
+      bevelSegments: 3,
     });
-    const nodes = new THREE.InstancedMesh(nodeGeo, nodeMat, nodeCount);
+    moduleGeo.center();
+
+    const moduleMat = new THREE.MeshPhysicalMaterial({
+      color: 0xffffff,
+      roughness: 0.22,
+      metalness: 0.88,
+      clearcoat: 0.85,
+      clearcoatRoughness: 0.14,
+    });
+    const nodes = new THREE.InstancedMesh(moduleGeo, moduleMat, nodeCount);
     nodes.frustumCulled = false;
-    const cCrimson = new THREE.Color('#EF4444');
-    const cSteel = new THREE.Color('#A1A1AA');
+
+    const collarGeo = new THREE.TorusGeometry(0.095, 0.011, 10, 28);
+    const nodeCollars = new THREE.InstancedMesh(collarGeo, chrome, nodeCount);
+    nodeCollars.frustumCulled = false;
+
+    const beaconGeo = new THREE.SphereGeometry(0.026, 14, 14);
+    const nodeBeacons = new THREE.InstancedMesh(beaconGeo, rubyGlowMat, nodeCount);
+    nodeBeacons.frustumCulled = false;
+
+    const cCrimson = new THREE.Color('#E11D48');
+    const cTitanium = new THREE.Color('#71717A');
+    const cObsidian = new THREE.Color('#27272A');
     for (let i = 0; i < nodeCount; i++) {
-      nodes.setColorAt(i, i % 3 === 0 ? cCrimson : cSteel);
+      const col = i % 3 === 0 ? cCrimson : i % 2 === 0 ? cTitanium : cObsidian;
+      nodes.setColorAt(i, col);
     }
     if (nodes.instanceColor) nodes.instanceColor.needsUpdate = true;
+
     coreGroup.add(nodes);
+    coreGroup.add(nodeCollars);
+    coreGroup.add(nodeBeacons);
 
     if (!isSoftwareGl) {
       renderer.compile(scene, camera);
@@ -283,7 +356,7 @@ export function ShowcaseStage3D() {
 
       outerRing.scale.setScalar(spread);
       midRing.scale.setScalar(0.95 + (spread - 1) * 0.6);
-      brushedDark.wireframe = mode === 'grid';
+      coreShellMat.wireframe = mode === 'grid';
 
       for (let i = 0; i < nodeCount; i++) {
         const ang = (i / nodeCount) * Math.PI * 2 + elapsed * 0.32 * speedMult * motion;
@@ -292,13 +365,36 @@ export function ShowcaseStage3D() {
           mode === 'grid'
             ? (i % 2 === 0 ? 0.42 : -0.42)
             : Math.sin(ang * 2 + i) * 0.55;
-        _dummy.position.set(Math.cos(ang) * r, y, Math.sin(ang) * r);
-        _dummy.rotation.set(elapsed + i, elapsed * 0.7 + i, 0);
-        _dummy.scale.setScalar(i % 3 === 0 ? 1.15 : 0.78);
+        const nx = Math.cos(ang) * r;
+        const nz = Math.sin(ang) * r;
+        const nScale = i % 3 === 0 ? 1.18 : 0.86;
+
+        _dummy.position.set(nx, y, nz);
+        _dummy.rotation.set(
+          elapsed * 0.45 * motion + i * 0.3,
+          -ang + elapsed * 0.35 * motion,
+          Math.sin(elapsed * 0.6 + i) * 0.25 * motion,
+        );
+        _dummy.scale.setScalar(nScale);
         _dummy.updateMatrix();
         nodes.setMatrixAt(i, _dummy.matrix);
+
+        _dummy.rotation.set(
+          elapsed * 0.8 * motion + i * 0.5,
+          ang * 1.2,
+          elapsed * 0.3 * motion,
+        );
+        _dummy.scale.setScalar(nScale);
+        _dummy.updateMatrix();
+        nodeCollars.setMatrixAt(i, _dummy.matrix);
+
+        _dummy.scale.setScalar(i % 3 === 0 ? 1.25 : 0.72);
+        _dummy.updateMatrix();
+        nodeBeacons.setMatrixAt(i, _dummy.matrix);
       }
       nodes.instanceMatrix.needsUpdate = true;
+      nodeCollars.instanceMatrix.needsUpdate = true;
+      nodeBeacons.instanceMatrix.needsUpdate = true;
 
       controls.update();
       renderer.render(scene, camera);

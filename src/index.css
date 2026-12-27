@@ -153,6 +153,26 @@
   animation: wave-drift 6.5s ease-in-out infinite;
 }
 
+@keyframes marquee-rtl {
+  0% {
+    transform: translate3d(0, 0, 0);
+  }
+  100% {
+    transform: translate3d(-50%, 0, 0);
+  }
+}
+
+.animate-marquee-rtl {
+  display: flex;
+  width: max-content;
+  animation: marquee-rtl 26s linear infinite;
+  will-change: transform;
+}
+
+.animate-marquee-rtl:hover {
+  animation-play-state: paused;
+}
+
 /* Smooth Lenis compatibility */
 html.lenis,
 html.lenis body {
@@ -171,7 +191,8 @@ html.lenis body {
   }
   .animate-drawer-in,
   .animate-fade-in,
-  .animate-wave-drift {
+  .animate-wave-drift,
+  .animate-marquee-rtl {
     animation: none;
   }
 }

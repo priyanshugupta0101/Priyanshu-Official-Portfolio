@@ -1067,13 +1067,26 @@ export default function App() {
           </div>
         </div>
 
-        <div className="mx-auto max-w-[1440px] px-4 pb-2">
-          <p
+        <div className="relative w-full overflow-hidden border-t border-white/[0.06] py-5">
+          <div
             aria-hidden="true"
-            className="font-display select-none whitespace-nowrap text-center text-[clamp(1.3rem,6.8vw,8.2rem)] font-extrabold leading-[0.88] tracking-[-0.04em] text-white"
+            className="animate-marquee-rtl select-none items-center"
           >
-            PRIYANSHU GUPTA
-          </p>
+            {[0, 1].map((dup) => (
+              <div key={dup} className="flex shrink-0 items-center">
+                {[0, 1, 2].map((item) => (
+                  <div key={`${dup}-${item}`} className="flex shrink-0 items-center">
+                    <span className="font-display whitespace-nowrap px-6 text-[clamp(3.2rem,8.5vw,8.4rem)] font-extrabold leading-[0.9] tracking-[-0.04em] text-white sm:px-10">
+                      PRIYANSHU GUPTA
+                    </span>
+                    <span
+                      className="h-3.5 w-3.5 shrink-0 rotate-45 bg-[#DC143C] sm:h-4 sm:w-4"
+                    />
+                  </div>
+                ))}
+              </div>
+            ))}
+          </div>
         </div>
       </footer>
 
