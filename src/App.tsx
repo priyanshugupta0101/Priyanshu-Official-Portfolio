@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useRef, useState, type FormEvent } from 'react';
+import { Analytics } from '@vercel/analytics/react';
 import Lenis from 'lenis';
 import {
   ArrowDown,
@@ -1094,6 +1095,7 @@ export default function App() {
         project={selectedProject}
         onClose={() => setSelectedProject(null)}
       />
+      <Analytics />
     </div>
   );
 }
