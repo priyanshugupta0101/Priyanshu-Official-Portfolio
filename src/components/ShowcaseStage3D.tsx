@@ -94,13 +94,13 @@ export function ShowcaseStage3D({ onSelectProject }: ShowcaseStage3DProps) {
   const tetherLineRef = useRef<SVGLineElement | null>(null);
   const tetherDotRef = useRef<SVGCircleElement | null>(null);
 
-  const [selectedPlanet, setSelectedPlanet] = useState<PlanetId | null>('web');
+  const [selectedPlanet, setSelectedPlanet] = useState<PlanetId | null>(null);
   const [hoveredPlanet, setHoveredPlanet] = useState<PlanetId | null>(null);
   const [selectedProjectIdx, setSelectedProjectIdx] = useState(0);
   const [showLiveSite, setShowLiveSite] = useState(true);
   const [spinHintCount, setSpinHintCount] = useState(0);
 
-  const selectedRef = useRef<PlanetId | null>('web');
+  const selectedRef = useRef<PlanetId | null>(null);
   const hoveredRef = useRef<PlanetId | null>(null);
   const spinBoostRef = useRef(0);
   const reprojectRef = useRef<(() => void) | null>(null);
