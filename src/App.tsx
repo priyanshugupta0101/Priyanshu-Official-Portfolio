@@ -64,6 +64,8 @@ export default function App() {
   const [formSubmitted, setFormSubmitted] = useState(false);
 
   const heroSectionRef = useRef<HTMLElement | null>(null);
+  const expCardRef = useRef<HTMLDivElement | null>(null);
+  const expPortraitRef = useRef<HTMLImageElement | null>(null);
   const lenisRef = useRef<Lenis | null>(null);
 
   const handleIntroComplete = useCallback(() => {
@@ -98,6 +100,13 @@ export default function App() {
       setHeroScroll(Math.min(Math.max(scroll / heroMax, 0), 1));
       const docMax = Math.max(document.documentElement.scrollHeight - window.innerHeight, 1);
       setPageScroll(Math.min(Math.max(scroll / docMax, 0), 1));
+
+      if (expCardRef.current && expPortraitRef.current) {
+        const rect = expCardRef.current.getBoundingClientRect();
+        const vh = Math.max(window.innerHeight, 1);
+        const prog = Math.min(Math.max((vh - rect.top) / (vh + rect.height), 0), 1);
+        expPortraitRef.current.style.transform = `translate3d(0, ${((0.5 - prog) * 44).toFixed(1)}px, 0) scale(${(1.04 + prog * 0.04).toFixed(3)})`;
+      }
     });
 
     let rafId = 0;
@@ -222,10 +231,10 @@ export default function App() {
           ref={heroSectionRef}
           className="corner-red-gradient relative flex min-h-screen w-full items-center overflow-hidden"
         >
-          {/* Subtle live 3D light texture behind studio portrait */}
+          {/* Live 3D crimson glass-block wall intensified to match studio boxes */}
           <div
             aria-hidden="true"
-            className="pointer-events-none absolute inset-0 z-0 opacity-[0.16]"
+            className="pointer-events-none absolute inset-0 z-0 opacity-[0.44]"
           >
             <HeroScene3D scrollProgress={heroScroll} />
           </div>
@@ -237,36 +246,48 @@ export default function App() {
               className="pointer-events-none absolute z-[4] hidden -translate-x-1/2 -translate-y-1/2 select-none lg:flex"
               style={{ left: `${hoveredChar.x}px`, top: `${hoveredChar.y}px` }}
             >
-              <span className="font-display text-[clamp(18rem,30vw,36rem)] font-extrabold leading-none text-[#DC143C]/12 transition-all duration-200">
+              <span className="font-display text-[clamp(18rem,30vw,36rem)] font-extrabold leading-none text-[#DC143C]/14 transition-all duration-200">
                 {hoveredChar.char}
               </span>
             </div>
           )}
 
-          {/* MOBILE & TABLET LAYOUT (< lg): Clear portrait behind centered single-line name */}
+          {/* MOBILE & TABLET LAYOUT (< lg): High-intensity portrait with upward scroll parallax */}
           <div className="relative flex min-h-screen w-full flex-col items-center justify-between px-6 pt-28 pb-12 lg:hidden">
             <div
               aria-hidden="true"
               className="pointer-events-none absolute inset-0 z-[1] flex items-end justify-center overflow-hidden"
             >
+              <div
+                className="pointer-events-none absolute inset-x-0 bottom-[10%] mx-auto h-[62%] w-[88%] rounded-full"
+                style={{
+                  background:
+                    'radial-gradient(circle at 50% 48%, rgba(220,20,60,0.46) 0%, rgba(140,12,32,0.22) 44%, transparent 74%)',
+                }}
+              />
               <img
                 src={ASSETS.portrait}
                 alt=""
                 referrerPolicy="no-referrer"
-                className="h-[88%] max-h-[680px] w-auto max-w-none object-contain object-bottom opacity-[0.55] drop-shadow-[0_24px_60px_rgba(0,0,0,0.92)]"
+                className="relative -mb-12 h-[94%] max-h-none w-auto min-w-[92%] max-w-none object-contain object-bottom opacity-[0.74] will-change-transform"
+                style={{
+                  transform: `translate3d(0, ${(-heroScroll * 95).toFixed(1)}px, 0) scale(${(1 + heroScroll * 0.05).toFixed(3)})`,
+                  filter:
+                    'contrast(1.09) saturate(1.08) brightness(1.05) drop-shadow(0 24px 55px rgba(0,0,0,0.92))',
+                }}
               />
               <div
                 className="absolute inset-0"
                 style={{
                   background:
-                    'linear-gradient(to top, #060607 0%, rgba(6,6,7,0.52) 28%, rgba(6,6,7,0.12) 60%, rgba(6,6,7,0.22) 100%)',
+                    'linear-gradient(to top, #060607 0%, rgba(6,6,7,0.45) 26%, rgba(6,6,7,0.12) 56%, rgba(6,6,7,0.2) 100%)',
                 }}
               />
             </div>
 
             <div className="relative z-10 w-full text-center">
-              <p className="font-mono text-[11px] tracking-[0.22em] text-neutral-300">
-                TCET MUMBAI · IT ENGINEERING
+              <p className="font-mono text-[11px] tracking-[0.22em] text-neutral-200">
+                INFORMATION TECHNOLOGY · MUMBAI
               </p>
             </div>
 
@@ -275,26 +296,26 @@ export default function App() {
                 <span className="whitespace-nowrap text-[clamp(2.45rem,11.2vw,5.4rem)] text-white">
                   PRIYANSHU
                 </span>
-                <span className="mt-1 whitespace-nowrap text-[clamp(2.9rem,12.5vw,6rem)] text-[#DC143C] drop-shadow-[0_6px_30px_rgba(220,20,60,0.4)]">
+                <span className="mt-1 whitespace-nowrap text-[clamp(2.9rem,12.5vw,6rem)] text-[#DC143C] drop-shadow-[0_6px_30px_rgba(220,20,60,0.48)]">
                   GUPTA
                 </span>
               </h1>
-              <p className="mt-4 max-w-sm text-sm leading-relaxed text-neutral-200/90">
-                Digital-services agency founder &amp; IIT Bombay Atomic Hackathon Top 10 finalist.
+              <p className="mt-4 max-w-sm text-sm leading-relaxed text-neutral-100/90 drop-shadow-[0_2px_10px_rgba(0,0,0,0.85)]">
+                Building scalable web platforms, interactive digital experiences, and thoughtful hardware systems.
               </p>
             </div>
 
             <div className="relative z-10 flex w-full max-w-sm flex-col gap-3 sm:flex-row">
               <a
                 href="#projects"
-                className="inline-flex flex-1 items-center justify-center gap-2 rounded-xl bg-[#DC143C] px-5 py-3.5 text-xs font-bold tracking-[0.15em] text-white shadow-[0_0_28px_rgba(220,20,60,0.38)] transition-colors hover:bg-[#b51031] whitespace-nowrap"
+                className="inline-flex flex-1 items-center justify-center gap-2 rounded-xl bg-[#DC143C] px-5 py-3.5 text-xs font-bold tracking-[0.15em] text-white shadow-[0_0_28px_rgba(220,20,60,0.42)] transition-colors hover:bg-[#b51031] whitespace-nowrap"
               >
                 <span>01. Explore Work</span>
                 <ArrowUpRight className="h-3.5 w-3.5" />
               </a>
               <a
                 href="#about"
-                className="inline-flex flex-1 items-center justify-center gap-2 rounded-xl border border-white/20 bg-black/60 px-5 py-3.5 text-xs font-bold tracking-[0.15em] text-neutral-200 transition-colors hover:border-[#DC143C]/65 hover:text-white whitespace-nowrap"
+                className="inline-flex flex-1 items-center justify-center gap-2 rounded-xl border border-white/25 bg-black/65 px-5 py-3.5 text-xs font-bold tracking-[0.15em] text-neutral-100 transition-colors hover:border-[#DC143C]/65 hover:text-white whitespace-nowrap"
               >
                 <span>02. About Me</span>
                 <ArrowDown className="h-3.5 w-3.5" />
@@ -302,27 +323,39 @@ export default function App() {
             </div>
           </div>
 
-          {/* DESKTOP LAYOUT (lg+): Sharp left portrait + twin vertical interactive letter columns */}
-          <div className="relative z-10 mx-auto hidden min-h-screen w-full max-w-[90rem] items-center justify-between px-8 xl:px-14 lg:flex">
-            {/* Left half: completely unobstructed, crisp studio cutout portrait */}
-            <div className="relative flex h-screen w-[54%] items-end justify-center pt-16">
+          {/* DESKTOP LAYOUT (lg+): Full-intensity left portrait rising on scroll + twin vertical columns */}
+          <div className="relative z-10 mx-auto hidden min-h-screen w-full max-w-[90rem] items-end justify-between px-8 xl:px-14 lg:flex">
+            {/* Left half: bold full-height portrait with crimson rim glow and upward scroll parallax */}
+            <div className="relative flex h-screen w-[56%] items-end justify-center pt-12">
               <div
-                className="relative flex h-full w-full items-end justify-center will-change-transform"
+                aria-hidden="true"
+                className="pointer-events-none absolute inset-x-0 bottom-[6%] mx-auto h-[72%] w-[86%] rounded-full"
                 style={{
-                  transform: `translate3d(0, ${(heroScroll * 36).toFixed(1)}px, 0)`,
+                  background:
+                    'radial-gradient(circle at 50% 48%, rgba(220,20,60,0.52) 0%, rgba(145,10,32,0.24) 44%, transparent 74%)',
+                }}
+              />
+              <div
+                className="relative -mb-14 flex h-full w-full items-end justify-center will-change-transform"
+                style={{
+                  transform: `translate3d(0, ${(-heroScroll * 135).toFixed(1)}px, 0) scale(${(1 + heroScroll * 0.06).toFixed(3)})`,
                 }}
               >
                 <img
                   src={ASSETS.portrait}
                   alt="Priyanshu Ishwarchand Gupta"
                   referrerPolicy="no-referrer"
-                  className="h-[88vh] max-h-[860px] w-auto object-contain object-bottom opacity-[0.9] drop-shadow-[0_24px_65px_rgba(0,0,0,0.92)]"
+                  className="h-[96vh] max-h-none w-auto min-w-[74%] object-contain object-bottom opacity-100"
+                  style={{
+                    filter:
+                      'contrast(1.1) saturate(1.08) brightness(1.05) drop-shadow(0 28px 70px rgba(0,0,0,0.94))',
+                  }}
                 />
               </div>
             </div>
 
             {/* Right half: Twin vertical interactive letter columns + clean actions below */}
-            <div className="relative z-30 flex min-h-screen w-[46%] flex-col items-end justify-center gap-7 pt-20 pb-10 pr-2 xl:pr-6">
+            <div className="relative z-30 flex min-h-screen w-[44%] flex-col items-end justify-center gap-7 pt-20 pb-10 pr-2 xl:pr-6">
               <div
                 className="flex items-center justify-end gap-8 select-none xl:gap-12"
                 onMouseLeave={() => setHoveredChar(null)}
@@ -364,13 +397,16 @@ export default function App() {
               </div>
 
               <div className="flex flex-col items-end gap-3.5 text-right">
-                <p className="font-mono text-[11px] tracking-[0.22em] text-neutral-300">
-                  TCET MUMBAI · FOUNDER &amp; IT ENGINEER
+                <p className="font-mono text-[11px] tracking-[0.22em] text-neutral-200">
+                  INFORMATION TECHNOLOGY · MUMBAI
                 </p>
-                <div className="flex items-center gap-3">
+                <p className="max-w-xs text-xs leading-relaxed text-neutral-300">
+                  Building scalable web platforms, interactive digital experiences, and thoughtful hardware systems.
+                </p>
+                <div className="flex items-center gap-3 pt-1">
                   <a
                     href="#projects"
-                    className="inline-flex items-center justify-center gap-2 rounded-xl bg-[#DC143C] px-5 py-3 text-xs font-bold tracking-[0.14em] text-white shadow-[0_0_28px_rgba(220,20,60,0.4)] transition-colors hover:bg-[#b51031] whitespace-nowrap"
+                    className="inline-flex items-center justify-center gap-2 rounded-xl bg-[#DC143C] px-5 py-3 text-xs font-bold tracking-[0.14em] text-white shadow-[0_0_28px_rgba(220,20,60,0.44)] transition-colors hover:bg-[#b51031] whitespace-nowrap"
                   >
                     <span>Explore Work</span>
                     <ArrowUpRight className="h-3.5 w-3.5" />
@@ -604,14 +640,30 @@ export default function App() {
             </div>
 
             <div className="mt-12 grid grid-cols-1 items-start gap-10 lg:grid-cols-12">
-              {/* Crimson-lit portrait accent card */}
+              {/* Crimson-lit portrait accent card with scroll-linked vertical lift */}
               <div className="lg:col-span-4">
-                <div className="crimson-glass-grid relative overflow-hidden rounded-2xl border border-[#DC143C]/25 pt-8">
+                <div
+                  ref={expCardRef}
+                  className="crimson-glass-grid relative overflow-hidden rounded-2xl border border-[#DC143C]/35 pt-6 shadow-[0_24px_60px_rgba(0,0,0,0.5)]"
+                >
+                  <div
+                    aria-hidden="true"
+                    className="pointer-events-none absolute inset-x-0 bottom-0 h-[78%]"
+                    style={{
+                      background:
+                        'radial-gradient(circle at 50% 42%, rgba(220,20,60,0.55) 0%, rgba(120,10,28,0.22) 48%, transparent 78%)',
+                    }}
+                  />
                   <img
+                    ref={expPortraitRef}
                     src={ASSETS.portrait}
-                    alt="Priyanshu Gupta founder portrait"
+                    alt="Priyanshu Gupta portrait"
                     referrerPolicy="no-referrer"
-                    className="mx-auto block max-h-[380px] w-auto object-contain object-bottom drop-shadow-[0_20px_40px_rgba(0,0,0,0.85)]"
+                    className="relative -mb-4 mx-auto block max-h-[420px] w-auto object-contain object-bottom opacity-100 will-change-transform"
+                    style={{
+                      filter:
+                        'contrast(1.1) saturate(1.08) brightness(1.05) drop-shadow(0 22px 44px rgba(0,0,0,0.9))',
+                    }}
                   />
                 </div>
               </div>

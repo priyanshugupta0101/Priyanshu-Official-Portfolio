@@ -10,7 +10,8 @@ const LETTERS = 'PRIYANSHU'.split('');
 export function IntroOverlay({ onComplete }: IntroOverlayProps) {
   const [done, setDone] = useState(false);
   const overlayRef = useRef<HTMLDivElement | null>(null);
-  const wordRef = useRef<HTMLDivElement | null>(null);
+  const svgRef = useRef<SVGSVGElement | null>(null);
+  const lettersRef = useRef<Array<SVGTextElement | null>>([]);
   const skipRef = useRef<HTMLButtonElement | null>(null);
   const completedRef = useRef(false);
 
@@ -28,96 +29,183 @@ export function IntroOverlay({ onComplete }: IntroOverlayProps) {
     };
 
     const overlay = overlayRef.current;
-    const word = wordRef.current;
-    if (!overlay || !word) {
+    const svg = svgRef.current;
+    if (!overlay || !svg) {
       finish();
       return;
     }
 
-    const letters = Array.from(word.children) as HTMLSpanElement[];
-    const pLetter = letters[0];
-    const otherLetters = letters.slice(1);
+    let cancelled = false;
+    let ctx: gsap.Context | null = null;
+    let safetyTimer = 0;
 
-    const prefersReduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    const runSequence = () => {
+      if (cancelled) return;
 
-    const ctx = gsap.context(() => {
-      const tl = gsap.timeline({ onComplete: finish });
+      const vw = Math.max(window.innerWidth, 320);
+      const vh = Math.max(window.innerHeight, 400);
+      svg.setAttribute('viewBox', `0 0 ${vw} ${vh}`);
 
-      if (prefersReduced) {
-        tl.fromTo(
-          letters,
-          { opacity: 0 },
-          { opacity: 1, duration: 0.45, ease: 'power2.out' },
-        ).to(overlay, {
-          opacity: 0,
-          duration: 0.5,
-          delay: 0.55,
-          ease: 'power2.out',
-        });
+      const textEls = lettersRef.current.filter(
+        (el): el is SVGTextElement => el !== null,
+      );
+      if (textEls.length === 0) {
+        finish();
         return;
       }
 
-      gsap.set(letters, { y: 110, opacity: 0, force3D: true });
-      gsap.set(pLetter, { transformOrigin: '21% 50%' });
+      const probeSize = 260;
+      const probeGap = 14;
+      textEls.forEach((el) => {
+        el.setAttribute('font-size', String(probeSize));
+        el.setAttribute('x', '0');
+        el.setAttribute('y', String(vh / 2));
+      });
 
-      tl.to(letters, {
-        y: 0,
-        opacity: 1,
-        duration: 0.9,
-        stagger: 0.075,
-        ease: 'power4.out',
-      })
-        .to(
-          skipRef.current,
-          {
+      const widths = textEls.map((el) => Math.max(el.getComputedTextLength(), 20));
+      const totalProbeWidth =
+        widths.reduce((acc, w) => acc + w, 0) + probeGap * (textEls.length - 1);
+
+      const fitScale = Math.min((vw * 0.84) / totalProbeWidth, (vh * 0.6) / 230);
+      const finalFontSize = Math.max(24, probeSize * fitScale);
+      const finalGap = probeGap * fitScale;
+      const scaledWidths = widths.map((w) => w * fitScale);
+      const finalTotalWidth =
+        scaledWidths.reduce((acc, w) => acc + w, 0) + finalGap * (textEls.length - 1);
+
+      let cursorX = (vw - finalTotalWidth) / 2;
+      const baseY = vh / 2;
+
+      textEls.forEach((el, idx) => {
+        el.setAttribute('font-size', finalFontSize.toFixed(2));
+        el.setAttribute('x', cursorX.toFixed(2));
+        el.setAttribute('y', baseY.toFixed(2));
+        cursorX += scaledWidths[idx] + finalGap;
+      });
+
+      const pLetter = textEls[0];
+      const otherLetters = textEls.slice(1);
+      const prefersReduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+      ctx = gsap.context(() => {
+        const tl = gsap.timeline({ onComplete: finish });
+
+        if (prefersReduced) {
+          tl.fromTo(
+            textEls,
+            { opacity: 0 },
+            { opacity: 1, duration: 0.45, ease: 'power2.out' },
+          ).to(overlay, {
             opacity: 0,
-            duration: 0.25,
-            ease: 'power1.out',
-          },
-          '+=0.2',
-        )
-        .to(
-          otherLetters,
-          {
-            opacity: 0,
-            x: 36,
-            duration: 0.35,
-            stagger: 0.015,
-            ease: 'power2.in',
-          },
-          '<',
-        )
-        .to(
-          pLetter,
-          {
-            x: () => {
-              const rect = pLetter.getBoundingClientRect();
-              return window.innerWidth / 2 - (rect.left + rect.width * 0.21);
-            },
-            y: () => {
-              const rect = pLetter.getBoundingClientRect();
-              return window.innerHeight / 2 - (rect.top + rect.height * 0.5);
-            },
-            scale: 480,
-            duration: 1.35,
-            ease: 'sine.in',
-            force3D: true,
-          },
-          '<',
-        )
-        .to(
-          overlay,
-          {
-            opacity: 0,
-            duration: 0.65,
+            duration: 0.5,
+            delay: 0.55,
             ease: 'power2.out',
-          },
-          '-=0.18',
-        );
-    }, overlayRef);
+          });
+          return;
+        }
+
+        const riseOffset = Math.min(vh * 0.16, 130);
+        textEls.forEach((el) => {
+          el.setAttribute('y', (baseY + riseOffset).toFixed(2));
+        });
+        gsap.set(textEls, { opacity: 0 });
+
+        const proxy = { t: 0 };
+        const startCx = vw / 2;
+        const startCy = vh / 2;
+        let targetCx = vw / 2;
+        let targetCy = vh / 2;
+        let maxZoom = 110;
+
+        tl.to(textEls, {
+          opacity: 1,
+          attr: { y: baseY },
+          duration: 0.88,
+          stagger: 0.068,
+          ease: 'power4.out',
+        })
+          .to(
+            skipRef.current,
+            {
+              opacity: 0,
+              duration: 0.25,
+              ease: 'power1.out',
+            },
+            '+=0.22',
+          )
+          .to(
+            otherLetters,
+            {
+              opacity: 0,
+              duration: 0.34,
+              stagger: 0.015,
+              ease: 'power2.in',
+            },
+            '<',
+          )
+          .to(
+            proxy,
+            {
+              t: 1,
+              duration: 1.4,
+              ease: 'sine.in',
+              onStart: () => {
+                const pBox = pLetter.getBBox();
+                targetCx = pBox.x + pBox.width * 0.21;
+                targetCy = pBox.y + pBox.height * 0.5;
+                const safeStemW = Math.max(pBox.width * 0.08, 0.5);
+                maxZoom = Math.max(
+                  vw / safeStemW,
+                  vh / Math.max(pBox.height * 0.24, 1),
+                  110,
+                );
+              },
+              onUpdate: () => {
+                const zoom = Math.pow(maxZoom, proxy.t);
+                const curW = vw / zoom;
+                const curH = vh / zoom;
+                const track = (1 - 1 / zoom) / (1 - 1 / maxZoom);
+                const curCx = startCx + (targetCx - startCx) * track;
+                const curCy = startCy + (targetCy - startCy) * track;
+                svg.setAttribute(
+                  'viewBox',
+                  `${(curCx - curW / 2).toFixed(3)} ${(curCy - curH / 2).toFixed(3)} ${curW.toFixed(3)} ${curH.toFixed(3)}`,
+                );
+              },
+            },
+            '<',
+          )
+          .to(
+            overlay,
+            {
+              opacity: 0,
+              duration: 0.65,
+              ease: 'power2.out',
+            },
+            '-=0.22',
+          );
+      }, overlayRef);
+    };
+
+    let started = false;
+    const startOnce = () => {
+      if (started || cancelled) return;
+      started = true;
+      window.clearTimeout(safetyTimer);
+      requestAnimationFrame(runSequence);
+    };
+
+    if (document.fonts && document.fonts.ready) {
+      document.fonts.ready.then(startOnce);
+      safetyTimer = window.setTimeout(startOnce, 450);
+    } else {
+      startOnce();
+    }
 
     return () => {
-      ctx.revert();
+      cancelled = true;
+      window.clearTimeout(safetyTimer);
+      ctx?.revert();
       document.body.style.overflow = prevOverflow;
     };
   }, [onComplete]);
@@ -137,27 +225,30 @@ export function IntroOverlay({ onComplete }: IntroOverlayProps) {
     <div
       ref={overlayRef}
       aria-label="Intro animation"
-      className="fixed inset-0 z-[100] flex h-screen w-screen flex-nowrap items-center justify-center overflow-hidden bg-black"
+      className="fixed inset-0 z-[100] h-screen w-screen overflow-hidden bg-black"
     >
-      <div
-        ref={wordRef}
+      <svg
+        ref={svgRef}
         aria-label="PRIYANSHU"
-        className="font-sixcaps flex flex-nowrap items-center justify-center whitespace-nowrap select-none text-[#DC143C] leading-[0.85]"
-        style={{
-          fontSize: 'clamp(5.6rem, 26vw, 23rem)',
-          gap: '0.025em',
-          letterSpacing: '0.015em',
-        }}
+        className="block h-full w-full select-none"
+        preserveAspectRatio="xMidYMid meet"
+        textRendering="geometricPrecision"
       >
         {LETTERS.map((char, idx) => (
-          <span
+          <text
             key={`${char}-${idx}`}
-            className="inline-block shrink-0 whitespace-nowrap will-change-transform"
+            ref={(el) => {
+              lettersRef.current[idx] = el;
+            }}
+            fill="#DC143C"
+            fontFamily='"Six Caps", Impact, sans-serif'
+            dominantBaseline="central"
+            textAnchor="start"
           >
             {char}
-          </span>
+          </text>
         ))}
-      </div>
+      </svg>
 
       <button
         ref={skipRef}
