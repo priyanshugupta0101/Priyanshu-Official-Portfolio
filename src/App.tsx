@@ -831,12 +831,13 @@ export default function App() {
               <h2 className="font-display mt-3 text-3xl font-bold tracking-tight text-white sm:text-4xl">
                 Architecture in Motion
               </h2>
-              <p className="mx-auto mt-2 max-w-xl text-sm text-neutral-400">
-                Drag to orbit the 3D obsidian core and switch between product prototyping,
-                ESP32 hardware, and the 220 kV smart-grid protection model.
+              <p className="mx-auto mt-2 max-w-2xl text-sm text-neutral-400">
+                Drag to rotate the 3D core, click the orbital floor to spin the planets
+                around the center, and select any of the four field planets to explore its
+                projects.
               </p>
             </div>
-            <ShowcaseStage3D />
+            <ShowcaseStage3D onSelectProject={setSelectedProject} />
           </div>
         </section>
 
