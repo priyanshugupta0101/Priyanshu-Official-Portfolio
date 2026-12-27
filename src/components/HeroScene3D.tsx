@@ -1,9 +1,9 @@
-import { useEffect, useRef } from 'react';
+import { useEffect, useRef, type RefObject } from 'react';
 import * as THREE from 'three';
 import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
 
 interface HeroScene3DProps {
-  scrollProgress: number;
+  scrollRef: RefObject<number>;
 }
 
 const _dummy = new THREE.Object3D();
@@ -11,13 +11,8 @@ const _baseC = new THREE.Color('#24040A');
 const _hotC = new THREE.Color('#DC143C');
 const _tmpC = new THREE.Color();
 
-export function HeroScene3D({ scrollProgress }: HeroScene3DProps) {
+export function HeroScene3D({ scrollRef }: HeroScene3DProps) {
   const mountRef = useRef<HTMLDivElement | null>(null);
-  const scrollRef = useRef(0);
-
-  useEffect(() => {
-    scrollRef.current = scrollProgress;
-  }, [scrollProgress]);
 
   useEffect(() => {
     const container = mountRef.current;
@@ -54,7 +49,7 @@ export function HeroScene3D({ scrollProgress }: HeroScene3DProps) {
     renderer.outputColorSpace = THREE.SRGBColorSpace;
     renderer.toneMapping = THREE.ACESFilmicToneMapping;
     renderer.toneMappingExposure = 1.15;
-    renderer.setPixelRatio(isSoftwareGl ? 1 : Math.min(window.devicePixelRatio, 2));
+    renderer.setPixelRatio(isSoftwareGl ? 1 : Math.min(window.devicePixelRatio, 1.5));
     renderer.setSize(container.clientWidth, container.clientHeight);
     container.appendChild(renderer.domElement);
 
@@ -170,6 +165,7 @@ export function HeroScene3D({ scrollProgress }: HeroScene3DProps) {
 
     let frameId = 0;
     let disposed = false;
+    let isVisible = true;
     const clock = new THREE.Clock();
 
     const resizeObserver = new ResizeObserver(() => {
@@ -182,12 +178,35 @@ export function HeroScene3D({ scrollProgress }: HeroScene3DProps) {
     });
     resizeObserver.observe(container);
 
+    const scheduleNext = () => {
+      if (disposed || !isVisible) return;
+      if (isSoftwareGl) afterDraw(tick);
+      else frameId = requestAnimationFrame(tick);
+    };
+
+    const visibilityObserver = new IntersectionObserver(
+      (entries) => {
+        const nowVisible = entries.some((entry) => entry.isIntersecting);
+        if (nowVisible === isVisible) return;
+        isVisible = nowVisible;
+        if (isVisible) {
+          clock.getDelta();
+          scheduleNext();
+        } else {
+          cancelAnimationFrame(frameId);
+          window.clearTimeout(frameId);
+        }
+      },
+      { rootMargin: '100px 0px' },
+    );
+    visibilityObserver.observe(container);
+
     function afterDraw(cb: () => void) {
       const gl = renderer.getContext() as WebGL2RenderingContext;
       const sync = gl.fenceSync(gl.SYNC_GPU_COMMANDS_COMPLETE, 0);
       gl.flush();
       const poll = () => {
-        if (disposed) {
+        if (disposed || !isVisible) {
           if (sync) gl.deleteSync(sync);
           return;
         }
@@ -203,12 +222,12 @@ export function HeroScene3D({ scrollProgress }: HeroScene3DProps) {
     }
 
     const tick = () => {
-      if (disposed) return;
+      if (disposed || !isVisible) return;
 
       const delta = Math.min(clock.getDelta(), 0.05);
       const elapsed = clock.getElapsedTime();
       const motion = prefersReduced ? 0 : 1;
-      const scroll = scrollRef.current;
+      const scroll = scrollRef.current ?? 0;
 
       smoothX = THREE.MathUtils.damp(smoothX, pointerX * motion, 3.8, delta);
       smoothY = THREE.MathUtils.damp(smoothY, pointerY * motion, 3.8, delta);
@@ -244,17 +263,16 @@ export function HeroScene3D({ scrollProgress }: HeroScene3DProps) {
 
       renderer.render(scene, camera);
 
-      if (isSoftwareGl) afterDraw(tick);
-      else frameId = requestAnimationFrame(tick);
+      scheduleNext();
     };
 
-    if (isSoftwareGl) tick();
-    else frameId = requestAnimationFrame(tick);
+    scheduleNext();
 
     return () => {
       disposed = true;
       cancelAnimationFrame(frameId);
       window.clearTimeout(frameId);
+      visibilityObserver.disconnect();
       resizeObserver.disconnect();
       window.removeEventListener('pointermove', onPointerMove);
       renderer.domElement.removeEventListener('webglcontextlost', onContextLost);
@@ -266,7 +284,7 @@ export function HeroScene3D({ scrollProgress }: HeroScene3DProps) {
         container.removeChild(renderer.domElement);
       }
     };
-  }, []);
+  }, [scrollRef]);
 
   return <div ref={mountRef} aria-hidden="true" className="h-full w-full" />;
 }

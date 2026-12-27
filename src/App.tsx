@@ -45,8 +45,6 @@ const SUMMARY_STATS = [
 export default function App() {
   const [introKey, setIntroKey] = useState(0);
   const [showIntro, setShowIntro] = useState(true);
-  const [heroScroll, setHeroScroll] = useState(0);
-  const [pageScroll, setPageScroll] = useState(0);
   const [hoveredChar, setHoveredChar] = useState<{
     char: string;
     x: number;
@@ -64,6 +62,12 @@ export default function App() {
   const [formSubmitted, setFormSubmitted] = useState(false);
 
   const heroSectionRef = useRef<HTMLElement | null>(null);
+  const heroScrollRef = useRef(0);
+  const progressBarRef = useRef<HTMLDivElement | null>(null);
+  const heroPortraitDeskRef = useRef<HTMLDivElement | null>(null);
+  const heroPortraitMobRef = useRef<HTMLImageElement | null>(null);
+  const heroHaloDeskRef = useRef<HTMLDivElement | null>(null);
+  const heroHaloMobRef = useRef<HTMLDivElement | null>(null);
   const expCardRef = useRef<HTMLDivElement | null>(null);
   const expPortraitRef = useRef<HTMLImageElement | null>(null);
   const lenisRef = useRef<Lenis | null>(null);
@@ -82,32 +86,57 @@ export default function App() {
     setShowIntro(true);
   };
 
-  // Lenis inertial smooth scrolling
+  // Zero-re-render silky smooth scrolling & GPU-only scroll parallax
   useEffect(() => {
+    const applyScrollEffects = (scroll: number) => {
+      const vh = Math.max(window.innerHeight, 1);
+      const heroProg = Math.min(Math.max(scroll / vh, 0), 1.2);
+      heroScrollRef.current = Math.min(heroProg, 1);
+
+      const docMax = Math.max(document.documentElement.scrollHeight - vh, 1);
+      const pageProg = Math.min(Math.max(scroll / docMax, 0), 1);
+
+      if (progressBarRef.current) {
+        progressBarRef.current.style.transform = `scaleX(${pageProg.toFixed(4)})`;
+      }
+      if (heroPortraitDeskRef.current) {
+        heroPortraitDeskRef.current.style.transform = `translate3d(0, ${(-heroProg * 210).toFixed(1)}px, 0) scale(${(1 + heroProg * 0.14).toFixed(3)})`;
+      }
+      if (heroHaloDeskRef.current) {
+        heroHaloDeskRef.current.style.transform = `translate3d(0, ${(-heroProg * 90).toFixed(1)}px, 0)`;
+      }
+      if (heroPortraitMobRef.current) {
+        heroPortraitMobRef.current.style.transform = `translate3d(0, ${(-heroProg * 150).toFixed(1)}px, 0) scale(${(1 + heroProg * 0.11).toFixed(3)})`;
+      }
+      if (heroHaloMobRef.current) {
+        heroHaloMobRef.current.style.transform = `translate3d(0, ${(-heroProg * 65).toFixed(1)}px, 0)`;
+      }
+      if (expCardRef.current && expPortraitRef.current) {
+        const rect = expCardRef.current.getBoundingClientRect();
+        const prog = Math.min(Math.max((vh - rect.top) / (vh + rect.height), 0), 1);
+        expPortraitRef.current.style.transform = `translate3d(0, ${((0.5 - prog) * 110).toFixed(1)}px, 0) scale(${(1.05 + prog * 0.09).toFixed(3)})`;
+      }
+    };
+
     const prefersReduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-    if (prefersReduced) return;
+    if (prefersReduced) {
+      const onNativeScroll = () => applyScrollEffects(window.scrollY);
+      window.addEventListener('scroll', onNativeScroll, { passive: true });
+      applyScrollEffects(window.scrollY);
+      return () => window.removeEventListener('scroll', onNativeScroll);
+    }
 
     const lenis = new Lenis({
-      duration: 1.2,
-      easing: (t) => Math.min(1, 1.001 - Math.pow(2, -10 * t)),
+      lerp: 0.1,
       smoothWheel: true,
-      touchMultiplier: 2,
+      wheelMultiplier: 1.0,
     });
     lenisRef.current = lenis;
 
     lenis.on('scroll', ({ scroll }: { scroll: number }) => {
-      const heroMax = Math.max(window.innerHeight, 1);
-      setHeroScroll(Math.min(Math.max(scroll / heroMax, 0), 1));
-      const docMax = Math.max(document.documentElement.scrollHeight - window.innerHeight, 1);
-      setPageScroll(Math.min(Math.max(scroll / docMax, 0), 1));
-
-      if (expCardRef.current && expPortraitRef.current) {
-        const rect = expCardRef.current.getBoundingClientRect();
-        const vh = Math.max(window.innerHeight, 1);
-        const prog = Math.min(Math.max((vh - rect.top) / (vh + rect.height), 0), 1);
-        expPortraitRef.current.style.transform = `translate3d(0, ${((0.5 - prog) * 44).toFixed(1)}px, 0) scale(${(1.04 + prog * 0.04).toFixed(3)})`;
-      }
+      applyScrollEffects(scroll);
     });
+    applyScrollEffects(window.scrollY);
 
     let rafId = 0;
     const raf = (time: number) => {
@@ -214,9 +243,10 @@ export default function App() {
 
       {/* Whisper-thin Crimson Scroll Progress Bar */}
       <div
+        ref={progressBarRef}
         aria-hidden="true"
         className="fixed left-0 top-0 z-50 h-[2px] w-full origin-left bg-[#DC143C] will-change-transform"
-        style={{ transform: `scaleX(${pageScroll})` }}
+        style={{ transform: 'scaleX(0)' }}
       />
 
       <main>
@@ -236,7 +266,7 @@ export default function App() {
             aria-hidden="true"
             className="pointer-events-none absolute inset-0 z-0 opacity-[0.44]"
           >
-            <HeroScene3D scrollProgress={heroScroll} />
+            <HeroScene3D scrollRef={heroScrollRef} />
           </div>
 
           {/* Interactive giant crimson letter echo on hover */}
@@ -253,28 +283,25 @@ export default function App() {
           )}
 
           {/* MOBILE & TABLET LAYOUT (< lg): High-intensity portrait with upward scroll parallax */}
-          <div className="relative flex min-h-screen w-full flex-col items-center justify-between px-6 pt-28 pb-12 lg:hidden">
+          <div className="relative flex min-h-screen w-full flex-col items-center justify-between px-4 pt-28 pb-12 lg:hidden">
             <div
               aria-hidden="true"
               className="pointer-events-none absolute inset-0 z-[1] flex items-end justify-center overflow-hidden"
             >
               <div
-                className="pointer-events-none absolute inset-x-0 bottom-[10%] mx-auto h-[62%] w-[88%] rounded-full"
+                ref={heroHaloMobRef}
+                className="pointer-events-none absolute inset-x-0 bottom-[10%] mx-auto h-[62%] w-[88%] rounded-full will-change-transform"
                 style={{
                   background:
-                    'radial-gradient(circle at 50% 48%, rgba(220,20,60,0.46) 0%, rgba(140,12,32,0.22) 44%, transparent 74%)',
+                    'radial-gradient(circle at 50% 48%, rgba(220,20,60,0.48) 0%, rgba(140,12,32,0.22) 44%, transparent 74%)',
                 }}
               />
               <img
+                ref={heroPortraitMobRef}
                 src={ASSETS.portrait}
                 alt=""
                 referrerPolicy="no-referrer"
-                className="relative -mb-12 h-[94%] max-h-none w-auto min-w-[92%] max-w-none object-contain object-bottom opacity-[0.74] will-change-transform"
-                style={{
-                  transform: `translate3d(0, ${(-heroScroll * 95).toFixed(1)}px, 0) scale(${(1 + heroScroll * 0.05).toFixed(3)})`,
-                  filter:
-                    'contrast(1.09) saturate(1.08) brightness(1.05) drop-shadow(0 24px 55px rgba(0,0,0,0.92))',
-                }}
+                className="relative -mb-12 h-[94%] max-h-none w-auto min-w-[92%] max-w-none object-contain object-bottom opacity-[0.82] will-change-transform"
               />
               <div
                 className="absolute inset-0"
@@ -291,16 +318,16 @@ export default function App() {
               </p>
             </div>
 
-            <div className="relative z-10 my-auto flex flex-col items-center text-center select-none">
-              <h1 className="font-display flex flex-col items-center font-extrabold leading-[0.94] tracking-[-0.035em] drop-shadow-[0_12px_36px_rgba(0,0,0,0.9)]">
-                <span className="whitespace-nowrap text-[clamp(2.45rem,11.2vw,5.4rem)] text-white">
+            <div className="relative z-10 my-auto flex w-full max-w-full flex-col items-center overflow-hidden px-1 text-center select-none">
+              <h1 className="font-display flex w-full flex-col items-center font-extrabold leading-[0.95] tracking-[-0.03em]">
+                <span className="whitespace-nowrap text-[clamp(1.75rem,8.8vw,4.8rem)] text-white">
                   PRIYANSHU
                 </span>
-                <span className="mt-1 whitespace-nowrap text-[clamp(2.9rem,12.5vw,6rem)] text-[#DC143C] drop-shadow-[0_6px_30px_rgba(220,20,60,0.48)]">
+                <span className="mt-1 whitespace-nowrap text-[clamp(2.25rem,11vw,5.6rem)] text-[#DC143C]">
                   GUPTA
                 </span>
               </h1>
-              <p className="mt-4 max-w-sm text-sm leading-relaxed text-neutral-100/90 drop-shadow-[0_2px_10px_rgba(0,0,0,0.85)]">
+              <p className="mt-4 max-w-sm text-sm leading-relaxed text-neutral-100/90">
                 Building scalable web platforms, interactive digital experiences, and thoughtful hardware systems.
               </p>
             </div>
@@ -325,31 +352,26 @@ export default function App() {
 
           {/* DESKTOP LAYOUT (lg+): Full-intensity left portrait rising on scroll + twin vertical columns */}
           <div className="relative z-10 mx-auto hidden min-h-screen w-full max-w-[90rem] items-end justify-between px-8 xl:px-14 lg:flex">
-            {/* Left half: bold full-height portrait with crimson rim glow and upward scroll parallax */}
+            {/* Left half: bold full-height portrait with crimson rim glow and silky upward scroll parallax */}
             <div className="relative flex h-screen w-[56%] items-end justify-center pt-12">
               <div
+                ref={heroHaloDeskRef}
                 aria-hidden="true"
-                className="pointer-events-none absolute inset-x-0 bottom-[6%] mx-auto h-[72%] w-[86%] rounded-full"
+                className="pointer-events-none absolute inset-x-0 bottom-[6%] mx-auto h-[72%] w-[86%] rounded-full will-change-transform"
                 style={{
                   background:
-                    'radial-gradient(circle at 50% 48%, rgba(220,20,60,0.52) 0%, rgba(145,10,32,0.24) 44%, transparent 74%)',
+                    'radial-gradient(circle at 50% 48%, rgba(220,20,60,0.54) 0%, rgba(145,10,32,0.24) 44%, transparent 74%)',
                 }}
               />
               <div
+                ref={heroPortraitDeskRef}
                 className="relative -mb-14 flex h-full w-full items-end justify-center will-change-transform"
-                style={{
-                  transform: `translate3d(0, ${(-heroScroll * 135).toFixed(1)}px, 0) scale(${(1 + heroScroll * 0.06).toFixed(3)})`,
-                }}
               >
                 <img
                   src={ASSETS.portrait}
                   alt="Priyanshu Ishwarchand Gupta"
                   referrerPolicy="no-referrer"
                   className="h-[96vh] max-h-none w-auto min-w-[74%] object-contain object-bottom opacity-100"
-                  style={{
-                    filter:
-                      'contrast(1.1) saturate(1.08) brightness(1.05) drop-shadow(0 28px 70px rgba(0,0,0,0.94))',
-                  }}
                 />
               </div>
             </div>
@@ -660,10 +682,6 @@ export default function App() {
                     alt="Priyanshu Gupta portrait"
                     referrerPolicy="no-referrer"
                     className="relative -mb-4 mx-auto block max-h-[420px] w-auto object-contain object-bottom opacity-100 will-change-transform"
-                    style={{
-                      filter:
-                        'contrast(1.1) saturate(1.08) brightness(1.05) drop-shadow(0 22px 44px rgba(0,0,0,0.9))',
-                    }}
                   />
                 </div>
               </div>
@@ -1052,7 +1070,7 @@ export default function App() {
         <div className="mx-auto max-w-[1440px] px-4 pb-2">
           <p
             aria-hidden="true"
-            className="font-display select-none whitespace-nowrap text-center text-[clamp(2rem,8.4vw,8.8rem)] font-extrabold leading-[0.88] tracking-[-0.045em] text-white"
+            className="font-display select-none whitespace-nowrap text-center text-[clamp(1.3rem,6.8vw,8.2rem)] font-extrabold leading-[0.88] tracking-[-0.04em] text-white"
           >
             PRIYANSHU GUPTA
           </p>
