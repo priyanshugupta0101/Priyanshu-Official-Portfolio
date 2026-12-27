@@ -1,10 +1,10 @@
 <div align="center">
 
-<img src="./src/assets/images/readme_hero_banner_1798384234499.jpg" alt="Priyanshu Gupta — 3D Interactive Portfolio Banner" width="100%" />
+<img src="./portfolio/images/hero_banner.jpg" alt="Priyanshu Gupta — Portfolio Banner" width="100%" />
 
-# PRIYANSHU GUPTA — 3D Interactive Portfolio
+# PRIYANSHU GUPTA — Portfolio
 
-**A high-contrast, dark-obsidian & crimson 3D interactive portfolio built with React, TypeScript, Three.js, GSAP, and Lenis — showcasing web platforms, AR/QR hospitality workflows, ESP32 hardware builds, and the IIT Bombay Atomic Hackathon Top 10 smart-grid project.**
+**Priyanshu Gupta's personal portfolio — showcasing his web development projects, hardware work, skills, experience, and contact details in one place.**
 
 [![React](https://img.shields.io/badge/React-19-DC143C?style=flat-square&logo=react&logoColor=white)](https://react.dev/)
 [![TypeScript](https://img.shields.io/badge/TypeScript-7-0A0A0A?style=flat-square&logo=typescript&logoColor=white)](https://www.typescriptlang.org/)
@@ -43,7 +43,7 @@
 
 ### Architecture in Motion — Interactive 3D Core
 
-<img src="./src/assets/images/readme_3d_core_1798384233545.jpg" alt="Precision machined 3D orbital core showcase" width="100%" />
+<img src="./portfolio/images/3d_core.jpg" alt="Precision machined 3D orbital core showcase" width="100%" />
 
 Drag to orbit a multi-layered metallic titanium & ruby-optical gyroscope surrounded by 28 beveled hexagonal micro-modules with rotating chrome collars. Switch live between **Core**, **ESP32 Hardware**, and **220 kV Grid** modes.
 
@@ -89,12 +89,15 @@ Drag to orbit a multi-layered metallic titanium & ruby-optical gyroscope surroun
 
 ```text
 .
+├── portfolio/
+│   ├── images/                    # README showcase visuals (non-runtime)
+│   │   ├── hero_banner.jpg
+│   │   └── 3d_core.jpg
+│   └── SECURITY.md                # Credential & secrets hygiene notes
 ├── public/
 │   └── assets/
 │       └── aistudio/              # Studio portrait & resume PDF
 ├── src/
-│   ├── assets/
-│   │   └── images/                # README showcase visuals
 │   ├── components/
 │   │   ├── CustomCursor.tsx       # Lerped desktop pointer accent
 │   │   ├── HeroScene3D.tsx        # Backlit crimson 3D glass-block wall
@@ -112,6 +115,7 @@ Drag to orbit a multi-layered metallic titanium & ruby-optical gyroscope surroun
 ├── .gitignore                     # Blocks env files, keys & secret folders
 ├── index.html                     # Document entry, SEO meta & fonts
 ├── package.json
+├── README.md
 ├── tsconfig.json
 └── vite.config.ts
 ```
@@ -154,7 +158,7 @@ npm run preview
 
 ## Suggested GitHub Repository Description
 
-> **3D interactive portfolio of Priyanshu Gupta — IT Engineering student at TCET Mumbai, agency founder, and IIT Bombay Atomic Hackathon Top 10 finalist. Built with React, TypeScript, Three.js, GSAP & Lenis featuring a razor-sharp vector intro, backlit 3D crimson glass wall, machined orbital core, and silky scroll parallax.**
+> **This is Priyanshu Gupta's personal portfolio website showcasing his projects, skills, experience, education, and contact details.**
 
 ---
 

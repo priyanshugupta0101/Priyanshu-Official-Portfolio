@@ -66,7 +66,7 @@ export function ShowcaseStage3D() {
     renderer.outputColorSpace = THREE.SRGBColorSpace;
     renderer.toneMapping = THREE.ACESFilmicToneMapping;
     renderer.toneMappingExposure = 1.15;
-    renderer.setPixelRatio(isSoftwareGl ? 1 : Math.min(window.devicePixelRatio, 2));
+    renderer.setPixelRatio(isSoftwareGl ? 1 : Math.min(window.devicePixelRatio, 1.5));
     renderer.setSize(container.clientWidth, container.clientHeight);
     container.appendChild(renderer.domElement);
 
@@ -95,7 +95,6 @@ export function ShowcaseStage3D() {
     controls.minPolarAngle = Math.PI * 0.25;
     controls.maxPolarAngle = Math.PI * 0.65;
 
-    // Dramatic dark studio lighting with crimson accent rim
     scene.add(new THREE.HemisphereLight(0xffe0e0, 0x050505, 0.45));
     const key = new THREE.DirectionalLight(0xffffff, 2.2);
     key.position.set(4, 6, 5);
@@ -109,7 +108,6 @@ export function ShowcaseStage3D() {
     rim.position.set(-5, 3, -5);
     scene.add(rim);
 
-    // Materials
     const brushedDark = new THREE.MeshStandardMaterial({
       color: 0x1b1c20,
       roughness: 0.28,
@@ -153,7 +151,6 @@ export function ShowcaseStage3D() {
       depthWrite: false,
     });
 
-    // Multi-part precision orbital sculpture
     const coreGroup = new THREE.Group();
     scene.add(coreGroup);
 
@@ -164,7 +161,6 @@ export function ShowcaseStage3D() {
     outerRing.rotation.x = Math.PI * 0.36;
     coreGroup.add(outerRing);
 
-    // Machined radial index lugs around outer ring
     const lugCount = 24;
     const lugGeo = new THREE.CylinderGeometry(0.018, 0.022, 0.13, 12);
     const lugs = new THREE.InstancedMesh(lugGeo, chrome, lugCount);
@@ -193,7 +189,6 @@ export function ShowcaseStage3D() {
     innerRing.rotation.set(-Math.PI * 0.38, 0.3, 0);
     coreGroup.add(innerRing);
 
-    // Machined multi-layered core housing with recessed ruby crystal
     const coreShell = new THREE.Mesh(
       new THREE.IcosahedronGeometry(0.66, 2),
       coreShellMat,
@@ -220,7 +215,6 @@ export function ShowcaseStage3D() {
     glassHalo.renderOrder = 2;
     coreGroup.add(glassHalo);
 
-    // Realistic beveled hexagonal precision hardware modules (28 assemblies)
     const nodeCount = 28;
     const hexShape = new THREE.Shape();
     const hr = 0.068;
@@ -429,34 +423,13 @@ export function ShowcaseStage3D() {
   const copy = VIEW_COPY[activeView];
 
   return (
-    <div className="relative overflow-hidden rounded-2xl border border-white/10 bg-[#0D0606]">
-      {/* Dramatic crimson backlit radial behind the 3D stage */}
-      <div
-        aria-hidden="true"
-        className="pointer-events-none absolute inset-0"
-        style={{
-          background:
-            'radial-gradient(ellipse at 50% 50%, rgba(185, 28, 28, 0.34) 0%, rgba(18, 6, 6, 0.85) 60%, #0A0A0A 100%)',
-        }}
-      />
-
-      {/* Interactive WebGL Mount */}
-      <div
-        ref={mountRef}
-        className="relative z-10 h-[380px] w-full cursor-grab active:cursor-grabbing sm:h-[460px]"
-        aria-label="Interactive 3D obsidian and crimson engineering core"
-      />
-
-      {/* Clean bottom overlay bar (solid rgba, zero backdrop-blur over WebGL) */}
-      <div className="relative z-20 flex flex-col justify-between gap-4 border-t border-white/10 bg-[rgba(12,12,12,0.92)] px-6 py-5 sm:flex-row sm:items-center">
-        <div className="max-w-lg">
-          <h3 className="text-base font-semibold text-white">{copy.title}</h3>
-          <p className="mt-1 text-xs leading-relaxed text-neutral-400">
-            {copy.body}
-          </p>
-        </div>
-
-        <div className="flex w-fit items-center gap-1 rounded-lg bg-white/5 p-1">
+    <div className="overflow-hidden rounded-2xl border border-white/[0.08] bg-[#0C0D10]">
+      <div className="flex flex-col justify-between gap-4 border-b border-white/[0.08] px-6 py-5 sm:flex-row sm:items-center sm:px-8">
+        <div
+          className="flex flex-wrap items-center gap-1 rounded-full border border-white/10 bg-[#07080A] p-1"
+          role="tablist"
+          aria-label="3D architecture view"
+        >
           {(
             [
               { id: 'core', label: 'Core' },
@@ -467,16 +440,32 @@ export function ShowcaseStage3D() {
             <button
               key={tab.id}
               type="button"
+              role="tab"
+              aria-selected={activeView === tab.id}
               onClick={() => setActiveView(tab.id)}
-              className={`rounded-md px-3 py-1.5 text-xs font-medium transition-colors whitespace-nowrap shrink-0 cursor-pointer ${
+              className={`rounded-full px-4 py-1.5 text-xs font-semibold transition-colors whitespace-nowrap shrink-0 cursor-pointer ${
                 activeView === tab.id
-                  ? 'bg-white text-[#0A0A0A]'
+                  ? 'bg-[#DC143C] text-white'
                   : 'text-neutral-400 hover:text-white'
               }`}
             >
               {tab.label}
             </button>
           ))}
+        </div>
+
+        <span className="font-mono text-[11px] text-neutral-500">
+          Drag to orbit
+        </span>
+      </div>
+
+      <div className="relative h-[380px] w-full bg-[#07080A] sm:h-[430px]">
+        <div ref={mountRef} className="h-full w-full cursor-grab active:cursor-grabbing" />
+        <div className="pointer-events-none absolute inset-x-0 bottom-0 bg-gradient-to-t from-[#0C0D10] via-[#0C0D10]/70 to-transparent px-6 pt-10 pb-5 sm:px-8">
+          <h3 className="font-display text-lg font-bold text-white">{copy.title}</h3>
+          <p className="mt-1 max-w-2xl text-xs leading-relaxed text-neutral-300">
+            {copy.body}
+          </p>
         </div>
       </div>
     </div>
