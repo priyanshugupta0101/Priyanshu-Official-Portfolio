@@ -12,7 +12,7 @@
 [![GSAP](https://img.shields.io/badge/GSAP-Vector%20Intro-0A0A0A?style=flat-square)](https://gsap.com/)
 [![Tailwind CSS](https://img.shields.io/badge/Tailwind%20CSS-v4-DC143C?style=flat-square&logo=tailwindcss&logoColor=white)](https://tailwindcss.com/)
 
-[GitHub Profile](https://github.com/guptapriyanshu0101) · [Contact](mailto:guptapriyanshu0101@gmail.com)
+[GitHub Profile](https://github.com/priyanshugupta0101) · [Contact](mailto:guptapriyanshu0101@gmail.com)
 
 </div>
 

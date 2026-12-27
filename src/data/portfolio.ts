@@ -10,7 +10,7 @@ export const PROFILE = {
   location: 'Bhayandar East, Mumbai',
   phone: '+91 73041 80637',
   email: 'guptapriyanshu0101@gmail.com',
-  githubUrl: 'https://github.com/guptapriyanshu0101',
+  githubUrl: 'https://github.com/priyanshugupta0101',
   summary:
     'First-year Information Technology Engineering student at Thakur College of Engineering and Technology, Mumbai, and founder of a media and digital-services agency building websites, e-commerce stores, and AR/QR menu solutions for local businesses. Cleared the online round of the Atomic Hackathon and placed 7th (Top 10) at the IIT Bombay Grand Finale.',
   builderApproach:
