@@ -22,6 +22,7 @@ import { ShowcaseStage3D } from './components/ShowcaseStage3D';
 import { ProjectCardVisual } from './components/ProjectCardVisual';
 import { ProjectModal } from './components/ProjectModal';
 import { ResumeModal } from './components/ResumeModal';
+import { GlobalLiquidStream } from './components/GlobalLiquidStream';
 import {
   ACHIEVEMENT,
   ASSETS,
@@ -58,6 +59,7 @@ export default function App() {
   const [showResume, setShowResume] = useState(false);
   const [copiedEmail, setCopiedEmail] = useState(false);
   const [activeSection, setActiveSection] = useState<string>('hero');
+  const [reachedFooterCrystal, setReachedFooterCrystal] = useState(false);
 
   const [formName, setFormName] = useState('');
   const [formEmail, setFormEmail] = useState('');
@@ -66,9 +68,11 @@ export default function App() {
   const [formSubmitted, setFormSubmitted] = useState(false);
 
   const heroSectionRef = useRef<HTMLElement | null>(null);
+  const flowScopeRef = useRef<HTMLDivElement | null>(null);
   const heroScrollRef = useRef(0);
   const activeSectionRef = useRef<string>('hero');
   const updateLiquidFlowsRef = useRef<(() => void) | null>(null);
+  const globalStreamSyncRef = useRef<(() => number) | null>(null);
   const progressBarRef = useRef<HTMLDivElement | null>(null);
   const heroPortraitDeskRef = useRef<HTMLDivElement | null>(null);
   const heroPortraitMobRef = useRef<HTMLImageElement | null>(null);
@@ -80,6 +84,10 @@ export default function App() {
 
   const handleIntroComplete = useCallback(() => {
     setShowIntro(false);
+  }, []);
+
+  const handleStreamEndChange = useCallback((reached: boolean) => {
+    setReachedFooterCrystal(reached);
   }, []);
 
   const handleReplayIntro = () => {
@@ -109,42 +117,28 @@ export default function App() {
 
     const updateLiquidFlows = () => {
       const vh = Math.max(window.innerHeight, 1);
-      const triggerY = vh * 0.68;
+      const tipClientY = globalStreamSyncRef.current
+        ? globalStreamSyncRef.current()
+        : vh * 0.68;
+      const cards = document.querySelectorAll<HTMLElement>('[data-flow-card]');
 
-      document.querySelectorAll<HTMLElement>('[data-liquid-spine]').forEach((spine) => {
-        const fill = spine.querySelector<HTMLElement>('[data-liquid-fill]');
-        const tip = spine.querySelector<HTMLElement>('[data-liquid-tip]');
-        const items = spine.querySelectorAll<HTMLElement>('[data-flow-item]');
-        const spineHeight = spine.offsetHeight;
+      if (prefersReduced) {
+        cards.forEach((card) => card.classList.add('is-reached'));
+        return;
+      }
 
-        if (prefersReduced) {
-          if (fill) fill.style.transform = 'scaleY(1)';
-          if (tip) tip.style.opacity = '0';
-          items.forEach((item) => item.classList.add('is-reached'));
-          return;
+      const docMax = Math.max(document.documentElement.scrollHeight - vh, 1);
+      const atBottom = window.scrollY >= docMax - 24;
+      const reachLine = Math.max(tipClientY + vh * 0.16, vh * 0.78);
+
+      cards.forEach((card) => {
+        const rect = card.getBoundingClientRect();
+        const isReached = card.classList.contains('is-reached');
+        if (atBottom || rect.top <= reachLine || rect.bottom <= vh * 0.94) {
+          if (!isReached) card.classList.add('is-reached');
+        } else if (rect.top > vh * 0.96) {
+          if (isReached) card.classList.remove('is-reached');
         }
-
-        const rect = spine.getBoundingClientRect();
-        const tipPx = Math.max(0, Math.min(spineHeight, triggerY - rect.top));
-        const ratio = spineHeight > 0 ? tipPx / spineHeight : 1;
-
-        if (fill) {
-          fill.style.transform = `scaleY(${ratio.toFixed(4)})`;
-        }
-        if (tip) {
-          tip.style.transform = `translate3d(0, ${tipPx.toFixed(1)}px, 0)`;
-          tip.style.opacity = ratio > 0.008 ? (ratio >= 0.994 ? '0.6' : '1') : '0';
-        }
-
-        items.forEach((item) => {
-          const nodeY = item.offsetTop + 34;
-          const isReached = item.classList.contains('is-reached');
-          if (ratio >= 0.992 || tipPx >= nodeY - 6) {
-            if (!isReached) item.classList.add('is-reached');
-          } else if (tipPx < nodeY - 30) {
-            if (isReached) item.classList.remove('is-reached');
-          }
-        });
       });
     };
 
@@ -350,7 +344,14 @@ export default function App() {
         style={{ transform: 'scaleX(0)' }}
       />
 
-      <main>
+      <div ref={flowScopeRef} className="relative overflow-x-clip">
+        <GlobalLiquidStream
+          mainRef={flowScopeRef}
+          syncRef={globalStreamSyncRef}
+          refreshKey={projectFilter}
+          onReachEnd={handleStreamEndChange}
+        />
+        <main>
         {/* ================================================================
             1. HERO — REFERENCE-MATCHED COMPOSITION (ahtesham-official.vercel.app)
                Crisp cutout portrait on dark obsidian + corner crimson studio glow
@@ -384,7 +385,7 @@ export default function App() {
           )}
 
           {/* MOBILE & TABLET LAYOUT (< lg): High-intensity portrait with upward scroll parallax */}
-          <div className="relative flex min-h-screen w-full flex-col items-center justify-between px-4 pt-28 pb-12 lg:hidden">
+          <div className="relative flex min-h-screen w-full flex-col items-center justify-between pl-9 pr-9 pt-28 pb-12 sm:pl-16 sm:pr-16 lg:hidden">
             <div
               aria-hidden="true"
               className="pointer-events-none absolute inset-0 z-[1] flex items-end justify-center overflow-hidden"
@@ -452,7 +453,7 @@ export default function App() {
           </div>
 
           {/* DESKTOP LAYOUT (lg+): Full-intensity left portrait rising on scroll + twin vertical columns */}
-          <div className="relative z-10 mx-auto hidden min-h-screen w-full max-w-[90rem] items-end justify-between px-8 xl:px-14 lg:flex">
+          <div className="relative z-10 mx-auto hidden min-h-screen w-full max-w-[90rem] items-end justify-between pl-20 pr-20 lg:flex">
             {/* Left half: bold full-height portrait with crimson rim glow and silky upward scroll parallax */}
             <div className="relative flex h-screen w-[56%] items-end justify-center pt-12">
               <div
@@ -549,7 +550,7 @@ export default function App() {
           {/* Subtle bottom obsidian blend melting hero floor cleanly into next section */}
           <div
             aria-hidden="true"
-            className="pointer-events-none absolute inset-x-0 bottom-0 z-[5] h-28"
+            className="pointer-events-none absolute inset-x-0 bottom-0 z-[4] h-28"
             style={{
               background:
                 'linear-gradient(to top, #08080A 0%, rgba(8,8,10,0.45) 48%, transparent 100%)',
@@ -562,9 +563,9 @@ export default function App() {
         ================================================================ */}
         <section
           id="about"
-          className="reveal-section border-t border-white/[0.07] bg-[#08080A] py-24 lg:py-28"
+          className="border-t border-white/[0.07] bg-[#08080A] py-24 lg:py-28"
         >
-          <div className="mx-auto max-w-[1280px] px-6 lg:px-10">
+          <div className="reveal-section relative z-10 mx-auto max-w-[1280px] pl-9 pr-9 sm:pl-16 sm:pr-16 lg:pl-20 lg:pr-20">
             <div className="grid grid-cols-1 items-start gap-12 lg:grid-cols-12">
               <div className="lg:col-span-5">
                 <p className="font-mono text-xs tracking-[0.2em] text-[#DC143C]">
@@ -628,7 +629,7 @@ export default function App() {
           id="skills"
           className="border-t border-white/[0.07] bg-[#060607] py-24 lg:py-28"
         >
-          <div className="mx-auto max-w-[1280px] px-6 lg:px-10">
+          <div className="relative z-10 mx-auto max-w-[1280px] pl-9 pr-9 sm:pl-16 sm:pr-16 lg:pl-20 lg:pr-20">
             <div className="grid grid-cols-1 items-start gap-12 lg:grid-cols-12">
               <div className="lg:sticky lg:top-28 lg:col-span-4">
                 <p className="font-mono text-xs tracking-[0.2em] text-[#DC143C]">
@@ -643,57 +644,26 @@ export default function App() {
                 </p>
               </div>
 
-              {/* Vertical Liquid Stream + Sequential Pop-Up Boxes */}
-              <div
-                data-liquid-spine
-                className="relative flex flex-col gap-6 pl-10 sm:pl-14 lg:col-span-8"
-              >
-                {/* Vertical Liquid Conduit Track */}
-                <div
-                  aria-hidden="true"
-                  className="pointer-events-none absolute top-0 bottom-0 left-3.5 w-[3px] rounded-full bg-white/[0.08] sm:left-5"
-                >
-                  <div className="h-full w-full overflow-hidden rounded-full">
-                    <div
-                      data-liquid-fill
-                      className="liquid-stream-fill h-full w-full origin-top rounded-full"
-                      style={{ transform: 'scaleY(0)' }}
-                    />
-                  </div>
-                  <div
-                    data-liquid-tip
-                    className="absolute top-0 -left-[6.5px] h-4 w-4 -translate-y-1/2 rounded-full bg-[#ff4d6d] shadow-[0_0_20px_5px_rgba(220,20,60,0.88)]"
-                    style={{ opacity: 0, transform: 'translate3d(0, 0, 0)' }}
-                  >
-                    <span className="absolute -top-2.5 left-1/2 h-3 w-1.5 -translate-x-1/2 rounded-t-full bg-[#ff4d6d]/60" />
-                  </div>
-                </div>
-
+              {/* 3D Bottom-Up Perspective Flip-Rise Boxes synced to Main Pipeline */}
+              <div className="flex flex-col gap-6 lg:col-span-8">
                 {SKILL_GROUPS.map((group, idx) => (
-                  <div key={group.id} data-flow-item className="relative">
-                    {/* Junction Node on Liquid Spine */}
-                    <span
-                      aria-hidden="true"
-                      className="flow-node absolute top-7 -left-[32.5px] z-10 h-4 w-4 rounded-full border-2 sm:-left-[42.5px]"
-                    />
-                    <span
-                      aria-hidden="true"
-                      className="flow-connector absolute top-[35px] -left-6 h-[2px] w-6 origin-left bg-gradient-to-r from-[#DC143C] to-transparent sm:-left-9 sm:w-9"
-                    />
-
-                    <div className="flow-card group rounded-2xl border border-white/[0.08] bg-[#0F0F12] p-6 transition-colors duration-200 hover:border-[#DC143C]/50 sm:p-7">
-                      <div className="flex items-baseline justify-between gap-4">
-                        <h3 className="font-display text-lg font-bold text-white sm:text-xl">
-                          {group.label}
-                        </h3>
-                        <span className="font-mono text-xs text-[#DC143C] tabular-nums">
-                          0{idx + 1}
-                        </span>
-                      </div>
-                      <p className="mt-3.5 text-sm leading-relaxed text-neutral-300">
-                        {group.items.join(' · ')}
-                      </p>
+                  <div
+                    key={group.id}
+                    data-flow-card
+                    style={{ transitionDelay: `${idx * 60}ms` }}
+                    className="flow-card-tilt group rounded-2xl border border-white/[0.08] bg-[#0F0F12] p-6 transition-colors duration-200 hover:border-[#DC143C]/50 sm:p-7"
+                  >
+                    <div className="flex items-baseline justify-between gap-4">
+                      <h3 className="font-display text-lg font-bold text-white sm:text-xl">
+                        {group.label}
+                      </h3>
+                      <span className="font-mono text-xs text-[#DC143C] tabular-nums">
+                        0{idx + 1}
+                      </span>
                     </div>
+                    <p className="mt-3.5 text-sm leading-relaxed text-neutral-300">
+                      {group.items.join(' · ')}
+                    </p>
                   </div>
                 ))}
               </div>
@@ -706,9 +676,9 @@ export default function App() {
         ================================================================ */}
         <section
           id="credentials"
-          className="reveal-section border-t border-white/[0.07] bg-[#08080A] py-24 lg:py-28"
+          className="border-t border-white/[0.07] bg-[#08080A] py-24 lg:py-28"
         >
-          <div className="mx-auto max-w-[1280px] px-6 lg:px-10">
+          <div className="reveal-section relative z-10 mx-auto max-w-[1280px] pl-9 pr-9 sm:pl-16 sm:pr-16 lg:pl-20 lg:pr-20">
             <div>
               <p className="font-mono text-xs tracking-[0.2em] text-[#DC143C]">
                 Background &amp; Credentials
@@ -784,7 +754,7 @@ export default function App() {
           id="experience"
           className="border-t border-white/[0.07] bg-[#060607] py-24 lg:py-28"
         >
-          <div className="mx-auto max-w-[1280px] px-6 lg:px-10">
+          <div className="relative z-10 mx-auto max-w-[1280px] pl-9 pr-9 sm:pl-16 sm:pr-16 lg:pl-20 lg:pr-20">
             <div className="flex flex-col justify-between gap-4 sm:flex-row sm:items-end">
               <div>
                 <p className="font-mono text-xs tracking-[0.2em] text-[#DC143C]">
@@ -832,54 +802,25 @@ export default function App() {
                   {EXPERIENCE.overview}
                 </p>
 
-                {/* Vertical Liquid Flow Tracks */}
-                <div
-                  data-liquid-spine
-                  className="relative mt-8 flex flex-col gap-5 pl-10 sm:pl-14"
-                >
-                  <div
-                    aria-hidden="true"
-                    className="pointer-events-none absolute top-0 bottom-0 left-3.5 w-[3px] rounded-full bg-white/[0.08] sm:left-5"
-                  >
-                    <div className="h-full w-full overflow-hidden rounded-full">
-                      <div
-                        data-liquid-fill
-                        className="liquid-stream-fill h-full w-full origin-top rounded-full"
-                        style={{ transform: 'scaleY(0)' }}
-                      />
-                    </div>
-                    <div
-                      data-liquid-tip
-                      className="absolute top-0 -left-[6.5px] h-4 w-4 -translate-y-1/2 rounded-full bg-[#ff4d6d] shadow-[0_0_20px_5px_rgba(220,20,60,0.88)]"
-                      style={{ opacity: 0, transform: 'translate3d(0, 0, 0)' }}
-                    >
-                      <span className="absolute -top-2.5 left-1/2 h-3 w-1.5 -translate-x-1/2 rounded-t-full bg-[#ff4d6d]/60" />
-                    </div>
-                  </div>
-
+                {/* 2x2 Lateral Sweep Cards synced directly to the continuous main pipeline */}
+                <div className="mt-8 grid grid-cols-1 gap-4 sm:grid-cols-2">
                   {EXPERIENCE.tracks.map((track, idx) => (
-                    <div key={track.title} data-flow-item className="relative">
-                      <span
-                        aria-hidden="true"
-                        className="flow-node absolute top-7 -left-[32.5px] z-10 h-4 w-4 rounded-full border-2 sm:-left-[42.5px]"
-                      />
-                      <span
-                        aria-hidden="true"
-                        className="flow-connector absolute top-[35px] -left-6 h-[2px] w-6 origin-left bg-gradient-to-r from-[#DC143C] to-transparent sm:-left-9 sm:w-9"
-                      />
-
-                      <div className="flow-card rounded-2xl border border-white/[0.08] bg-[#0F0F12] p-6 transition-colors hover:border-[#DC143C]/45">
-                        <div className="flex items-baseline justify-between gap-2">
-                          <h4 className="text-base font-bold text-white">{track.title}</h4>
-                          <span className="font-mono text-xs text-[#DC143C] tabular-nums">
-                            0{idx + 1}
-                          </span>
-                        </div>
-                        <p className="mt-1 text-xs text-neutral-400">{track.scope}</p>
-                        <p className="mt-2.5 text-sm leading-relaxed text-neutral-300">
-                          {track.description}
-                        </p>
+                    <div
+                      key={track.title}
+                      data-flow-card
+                      style={{ transitionDelay: `${(idx % 2) * 85}ms` }}
+                      className="flow-card-sweep rounded-2xl border border-white/[0.08] bg-[#0F0F12] p-6 transition-colors hover:border-[#DC143C]/45"
+                    >
+                      <div className="flex items-baseline justify-between gap-2">
+                        <h4 className="text-base font-bold text-white">{track.title}</h4>
+                        <span className="font-mono text-xs text-[#DC143C] tabular-nums">
+                          0{idx + 1}
+                        </span>
                       </div>
+                      <p className="mt-1 text-xs text-neutral-400">{track.scope}</p>
+                      <p className="mt-2.5 text-sm leading-relaxed text-neutral-300">
+                        {track.description}
+                      </p>
                     </div>
                   ))}
                 </div>
@@ -895,7 +836,7 @@ export default function App() {
           id="projects"
           className="border-t border-white/[0.07] bg-[#08080A] py-24 lg:py-28"
         >
-          <div className="mx-auto max-w-[1280px] px-6 lg:px-10">
+          <div className="relative z-10 mx-auto max-w-[1280px] pl-9 pr-9 sm:pl-16 sm:pr-16 lg:pl-20 lg:pr-20">
             <div className="flex flex-col justify-between gap-6 sm:flex-row sm:items-end">
               <div>
                 <p className="font-mono text-xs tracking-[0.2em] text-[#DC143C]">
@@ -936,59 +877,22 @@ export default function App() {
               </div>
             </div>
 
-            {/* Vertical Liquid Timeline + Staggered Project Cards */}
-            <div
-              data-liquid-spine
-              className="relative mt-12 grid grid-cols-1 gap-8 pl-10 sm:pl-14 md:grid-cols-2 md:gap-x-16 md:gap-y-12 md:pl-0"
-            >
-              {/* Liquid Flow Spine (Left on mobile, Center on desktop) */}
-              <div
-                aria-hidden="true"
-                className="pointer-events-none absolute top-0 bottom-0 left-3.5 w-[3px] rounded-full bg-white/[0.08] sm:left-5 md:left-1/2 md:-translate-x-1/2"
-              >
-                <div className="h-full w-full overflow-hidden rounded-full">
-                  <div
-                    data-liquid-fill
-                    className="liquid-stream-fill h-full w-full origin-top rounded-full"
-                    style={{ transform: 'scaleY(0)' }}
-                  />
-                </div>
-                <div
-                  data-liquid-tip
-                  className="absolute top-0 -left-[6.5px] h-4 w-4 -translate-y-1/2 rounded-full bg-[#ff4d6d] shadow-[0_0_20px_5px_rgba(220,20,60,0.88)]"
-                  style={{ opacity: 0, transform: 'translate3d(0, 0, 0)' }}
-                >
-                  <span className="absolute -top-2.5 left-1/2 h-3 w-1.5 -translate-x-1/2 rounded-t-full bg-[#ff4d6d]/60" />
-                </div>
-              </div>
-
+            {/* Staggered Project Cards synced directly to the continuous main pipeline */}
+            <div className="relative mt-12 grid grid-cols-1 gap-8 md:grid-cols-2 md:gap-x-10 md:gap-y-12">
               {filteredProjects.map((project, idx) => {
                 const isRightCol = idx % 2 === 1;
                 return (
                   <div
                     key={project.id}
-                    data-flow-item
                     className={`relative ${isRightCol ? 'md:mt-16' : ''}`}
                   >
-                    {/* Junction Node & Branch Connector */}
-                    <span
-                      aria-hidden="true"
-                      className={`flow-node absolute top-7 z-10 h-4 w-4 rounded-full border-2 -left-[32.5px] sm:-left-[42.5px] ${
-                        isRightCol
-                          ? 'md:left-[-40px] md:right-auto'
-                          : 'md:left-auto md:right-[-40px]'
+                    <article
+                      data-flow-card
+                      style={{ transitionDelay: `${(idx % 2) * 85}ms` }}
+                      className={`group flex h-full flex-col justify-between rounded-2xl border border-white/[0.08] bg-[#0D0E12] p-5 transition-colors duration-200 hover:border-[#DC143C]/45 sm:p-6 ${
+                        isRightCol ? 'flow-card-right' : 'flow-card-left'
                       }`}
-                    />
-                    <span
-                      aria-hidden="true"
-                      className={`flow-connector absolute top-[35px] h-[2px] w-6 sm:w-9 md:w-8 -left-6 sm:-left-9 ${
-                        isRightCol
-                          ? 'md:left-[-32px] md:right-auto origin-left bg-gradient-to-r from-[#DC143C] to-transparent'
-                          : 'md:left-auto md:right-[-32px] origin-left md:origin-right bg-gradient-to-r md:bg-gradient-to-l from-[#DC143C] to-transparent'
-                      }`}
-                    />
-
-                    <article className="flow-card group flex h-full flex-col justify-between rounded-2xl border border-white/[0.08] bg-[#0D0E12] p-5 transition-colors duration-200 hover:border-[#DC143C]/45 sm:p-6">
+                    >
                       <div>
                         <div className="mb-3 flex items-center justify-between gap-3 font-mono text-[11px] tabular-nums">
                           <span className="tracking-[0.14em] text-[#DC143C]">
@@ -1099,9 +1003,9 @@ export default function App() {
         ================================================================ */}
         <section
           id="architecture"
-          className="reveal-section border-t border-white/[0.07] bg-[#060607] py-24 lg:py-28"
+          className="border-t border-white/[0.07] bg-[#060607] py-24 lg:py-28"
         >
-          <div className="mx-auto max-w-[1280px] px-6 lg:px-10">
+          <div className="reveal-section relative z-10 mx-auto max-w-[1280px] pl-9 pr-9 sm:pl-16 sm:pr-16 lg:pl-20 lg:pr-20">
             <div className="mb-10 text-center">
               <p className="font-mono text-xs tracking-[0.2em] text-[#DC143C]">
                 Interactive 3D Core
@@ -1124,9 +1028,9 @@ export default function App() {
         ================================================================ */}
         <section
           id="contact"
-          className="reveal-section border-t border-white/[0.07] bg-[#08080A] py-24 lg:py-28"
+          className="border-t border-white/[0.07] bg-[#08080A] py-24 lg:py-28"
         >
-          <div className="mx-auto max-w-[1280px] px-6 lg:px-10">
+          <div className="reveal-section relative z-10 mx-auto max-w-[1280px] pl-9 pr-9 sm:pl-16 sm:pr-16 lg:pl-20 lg:pr-20">
             <div className="grid grid-cols-1 gap-12 lg:grid-cols-12">
               <div className="lg:col-span-5">
                 <p className="font-mono text-xs tracking-[0.2em] text-[#DC143C]">
@@ -1299,75 +1203,94 @@ export default function App() {
             </div>
           </div>
         </section>
-      </main>
+        </main>
 
-      {/* FOOTER */}
-      <footer className="overflow-hidden border-t border-white/[0.08] bg-[#050506] pt-14">
-        <div className="mx-auto flex max-w-[1280px] flex-col items-start justify-between gap-6 px-6 pb-10 sm:flex-row sm:items-end lg:px-10">
-          <div>
-            <p className="font-display text-lg font-bold tracking-wide text-white">
-              {PROFILE.fullName}
-            </p>
-            <p className="mt-1.5 text-xs text-neutral-400">
-              IT Engineering Student · Digital Services Agency Founder · {PROFILE.location}
-            </p>
+        {/* FOOTER */}
+        <footer
+          id="site-footer"
+          className="overflow-hidden border-t border-white/[0.08] bg-[#050506] pt-14"
+        >
+          <div className="relative z-10 mx-auto flex max-w-[1280px] flex-col items-start justify-between gap-6 pl-9 pr-9 pb-10 sm:flex-row sm:items-end sm:pl-16 sm:pr-16 lg:pl-20 lg:pr-20">
+            <div>
+              <p className="font-display text-lg font-bold tracking-wide text-white">
+                {PROFILE.fullName}
+              </p>
+              <p className="mt-1.5 text-xs text-neutral-400">
+                IT Engineering Student · Digital Services Agency Founder · {PROFILE.location}
+              </p>
+            </div>
+
+            <div className="flex flex-wrap items-center gap-6 text-xs text-neutral-400">
+              <button
+                type="button"
+                onClick={handleReplayIntro}
+                className="transition-colors hover:text-[#DC143C] cursor-pointer"
+              >
+                Replay intro
+              </button>
+              <a
+                href={PROFILE.githubUrl}
+                target="_blank"
+                rel="noreferrer"
+                className="transition-colors hover:text-white"
+              >
+                GitHub
+              </a>
+              <a
+                href={ASSETS.resumePdf}
+                target="_blank"
+                rel="noreferrer"
+                className="transition-colors hover:text-white"
+              >
+                Resume PDF
+              </a>
+              <a
+                href="#hero"
+                className="transition-colors hover:text-white"
+              >
+                Back to top
+              </a>
+            </div>
           </div>
 
-          <div className="flex flex-wrap items-center gap-6 text-xs text-neutral-400">
-            <button
-              type="button"
-              onClick={handleReplayIntro}
-              className="transition-colors hover:text-[#DC143C] cursor-pointer"
-            >
-              Replay intro
-            </button>
-            <a
-              href={PROFILE.githubUrl}
-              target="_blank"
-              rel="noreferrer"
-              className="transition-colors hover:text-white"
-            >
-              GitHub
-            </a>
-            <a
-              href={ASSETS.resumePdf}
-              target="_blank"
-              rel="noreferrer"
-              className="transition-colors hover:text-white"
-            >
-              Resume PDF
-            </a>
-            <a
-              href="#hero"
-              className="transition-colors hover:text-white"
-            >
-              Back to top
-            </a>
-          </div>
-        </div>
-
-        <div className="relative w-full overflow-hidden border-t border-white/[0.06] py-5">
           <div
-            aria-hidden="true"
-            className="animate-marquee-rtl select-none items-center"
+            id="footer-marquee"
+            className="relative w-full overflow-hidden border-t border-white/[0.06] py-5"
           >
-            {[0, 1].map((dup) => (
-              <div key={dup} className="flex shrink-0 items-center">
-                {[0, 1, 2].map((item) => (
-                  <div key={`${dup}-${item}`} className="flex shrink-0 items-center">
-                    <span className="font-display whitespace-nowrap px-6 text-[clamp(3.2rem,8.5vw,8.4rem)] font-extrabold leading-[0.9] tracking-[-0.04em] text-white sm:px-10">
-                      PRIYANSHU GUPTA
-                    </span>
-                    <span
-                      className="h-3.5 w-3.5 shrink-0 rotate-45 bg-[#DC143C] sm:h-4 sm:w-4"
-                    />
-                  </div>
-                ))}
-              </div>
-            ))}
+            <div
+              aria-hidden="true"
+              className="animate-marquee-rtl select-none items-center"
+            >
+              {[0, 1].map((dup) => (
+                <div key={dup} className="flex shrink-0 items-center">
+                  {[0, 1, 2].map((item) => (
+                    <div key={`${dup}-${item}`} className="flex shrink-0 items-center">
+                      <span className="font-display whitespace-nowrap px-6 text-[clamp(3.2rem,8.5vw,8.4rem)] font-extrabold leading-[0.9] tracking-[-0.04em] text-white sm:px-10">
+                        PRIYANSHU GUPTA
+                      </span>
+                      <span
+                        className={`relative flex h-4 w-4 shrink-0 rotate-45 items-center justify-center bg-[#DC143C] transition-shadow duration-300 sm:h-5 sm:w-5 ${
+                          reachedFooterCrystal
+                            ? 'shadow-[0_0_18px_rgba(220,20,60,0.85)]'
+                            : ''
+                        }`}
+                      >
+                        <span
+                          className={`h-1.5 w-1.5 rounded-full bg-white shadow-[0_0_8px_rgba(255,255,255,0.95)] transition-all duration-300 sm:h-2 sm:w-2 ${
+                            reachedFooterCrystal
+                              ? 'scale-100 opacity-100'
+                              : 'scale-0 opacity-0'
+                          }`}
+                        />
+                      </span>
+                    </div>
+                  ))}
+                </div>
+              ))}
+            </div>
           </div>
-        </div>
-      </footer>
+        </footer>
+      </div>
 
       <ProjectModal
         project={selectedProject}
