@@ -21,6 +21,7 @@ import { HeroScene3D } from './components/HeroScene3D';
 import { ShowcaseStage3D } from './components/ShowcaseStage3D';
 import { ProjectCardVisual } from './components/ProjectCardVisual';
 import { ProjectModal } from './components/ProjectModal';
+import { ResumeModal } from './components/ResumeModal';
 import {
   ACHIEVEMENT,
   ASSETS,
@@ -54,7 +55,9 @@ export default function App() {
 
   const [projectFilter, setProjectFilter] = useState<ProjectCategory>('all');
   const [selectedProject, setSelectedProject] = useState<ProjectItem | null>(null);
+  const [showResume, setShowResume] = useState(false);
   const [copiedEmail, setCopiedEmail] = useState(false);
+  const [activeSection, setActiveSection] = useState<string>('hero');
 
   const [formName, setFormName] = useState('');
   const [formEmail, setFormEmail] = useState('');
@@ -64,6 +67,8 @@ export default function App() {
 
   const heroSectionRef = useRef<HTMLElement | null>(null);
   const heroScrollRef = useRef(0);
+  const activeSectionRef = useRef<string>('hero');
+  const updateLiquidFlowsRef = useRef<(() => void) | null>(null);
   const progressBarRef = useRef<HTMLDivElement | null>(null);
   const heroPortraitDeskRef = useRef<HTMLDivElement | null>(null);
   const heroPortraitMobRef = useRef<HTMLImageElement | null>(null);
@@ -87,8 +92,64 @@ export default function App() {
     setShowIntro(true);
   };
 
-  // Zero-re-render silky smooth scrolling & GPU-only scroll parallax
+  // Zero-re-render silky smooth scrolling, scroll-spy menu tabs & liquid flow spines
   useEffect(() => {
+    const sectionIds = [
+      'hero',
+      'about',
+      'skills',
+      'credentials',
+      'experience',
+      'projects',
+      'architecture',
+      'contact',
+    ] as const;
+
+    const prefersReduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+    const updateLiquidFlows = () => {
+      const vh = Math.max(window.innerHeight, 1);
+      const triggerY = vh * 0.68;
+
+      document.querySelectorAll<HTMLElement>('[data-liquid-spine]').forEach((spine) => {
+        const fill = spine.querySelector<HTMLElement>('[data-liquid-fill]');
+        const tip = spine.querySelector<HTMLElement>('[data-liquid-tip]');
+        const items = spine.querySelectorAll<HTMLElement>('[data-flow-item]');
+        const spineHeight = spine.offsetHeight;
+
+        if (prefersReduced) {
+          if (fill) fill.style.transform = 'scaleY(1)';
+          if (tip) tip.style.opacity = '0';
+          items.forEach((item) => item.classList.add('is-reached'));
+          return;
+        }
+
+        const rect = spine.getBoundingClientRect();
+        const tipPx = Math.max(0, Math.min(spineHeight, triggerY - rect.top));
+        const ratio = spineHeight > 0 ? tipPx / spineHeight : 1;
+
+        if (fill) {
+          fill.style.transform = `scaleY(${ratio.toFixed(4)})`;
+        }
+        if (tip) {
+          tip.style.transform = `translate3d(0, ${tipPx.toFixed(1)}px, 0)`;
+          tip.style.opacity = ratio > 0.008 ? (ratio >= 0.994 ? '0.6' : '1') : '0';
+        }
+
+        items.forEach((item) => {
+          const nodeY = item.offsetTop + 34;
+          const isReached = item.classList.contains('is-reached');
+          if (ratio >= 0.992 || tipPx >= nodeY - 6) {
+            if (!isReached) item.classList.add('is-reached');
+          } else if (tipPx < nodeY - 30) {
+            if (isReached) item.classList.remove('is-reached');
+          }
+        });
+      });
+    };
+
+    updateLiquidFlowsRef.current = updateLiquidFlows;
+
     const applyScrollEffects = (scroll: number) => {
       const vh = Math.max(window.innerHeight, 1);
       const heroProg = Math.min(Math.max(scroll / vh, 0), 1.2);
@@ -117,14 +178,41 @@ export default function App() {
         const prog = Math.min(Math.max((vh - rect.top) / (vh + rect.height), 0), 1);
         expPortraitRef.current.style.transform = `translate3d(0, ${((0.5 - prog) * 110).toFixed(1)}px, 0) scale(${(1.05 + prog * 0.09).toFixed(3)})`;
       }
+
+      // Scroll-driven liquid timeline streams & card triggers
+      updateLiquidFlows();
+
+      // Active-section representation for Menu Tabs
+      const probeY = vh * 0.36;
+      let currentSection = 'hero';
+      if (scroll + vh >= document.documentElement.scrollHeight - 28) {
+        currentSection = 'contact';
+      } else {
+        for (const id of sectionIds) {
+          const el = document.getElementById(id);
+          if (el && el.getBoundingClientRect().top <= probeY) {
+            currentSection = id;
+          }
+        }
+      }
+      if (activeSectionRef.current !== currentSection) {
+        activeSectionRef.current = currentSection;
+        setActiveSection(currentSection);
+      }
     };
 
-    const prefersReduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    const onResize = () => updateLiquidFlows();
+    window.addEventListener('resize', onResize, { passive: true });
+
     if (prefersReduced) {
       const onNativeScroll = () => applyScrollEffects(window.scrollY);
       window.addEventListener('scroll', onNativeScroll, { passive: true });
       applyScrollEffects(window.scrollY);
-      return () => window.removeEventListener('scroll', onNativeScroll);
+      return () => {
+        updateLiquidFlowsRef.current = null;
+        window.removeEventListener('scroll', onNativeScroll);
+        window.removeEventListener('resize', onResize);
+      };
     }
 
     const lenis = new Lenis({
@@ -160,18 +248,27 @@ export default function App() {
     document.addEventListener('click', onAnchorClick);
 
     return () => {
+      updateLiquidFlowsRef.current = null;
       cancelAnimationFrame(rafId);
       document.removeEventListener('click', onAnchorClick);
+      window.removeEventListener('resize', onResize);
       lenis.destroy();
       lenisRef.current = null;
     };
   }, []);
 
   useEffect(() => {
+    const id = requestAnimationFrame(() => {
+      updateLiquidFlowsRef.current?.();
+    });
+    return () => cancelAnimationFrame(id);
+  }, [projectFilter]);
+
+  useEffect(() => {
     if (!lenisRef.current) return;
-    if (showIntro || selectedProject) lenisRef.current.stop();
+    if (showIntro || selectedProject || showResume) lenisRef.current.stop();
     else lenisRef.current.start();
-  }, [showIntro, selectedProject]);
+  }, [showIntro, selectedProject, showResume]);
 
   // Smooth section reveals
   useEffect(() => {
@@ -240,7 +337,10 @@ export default function App() {
         <IntroOverlay key={introKey} onComplete={handleIntroComplete} />
       )}
       <CustomCursor />
-      <Navbar onSelectProject={setSelectedProject} />
+      <Navbar
+        activeSection={activeSection}
+        onOpenResume={() => setShowResume(true)}
+      />
 
       {/* Whisper-thin Crimson Scroll Progress Bar */}
       <div
@@ -478,15 +578,14 @@ export default function App() {
                 </p>
 
                 <div className="mt-8 flex flex-wrap items-center gap-4">
-                  <a
-                    href={ASSETS.resumePdf}
-                    target="_blank"
-                    rel="noreferrer"
-                    className="inline-flex items-center gap-2 rounded-full bg-white px-5 py-2.5 text-xs font-semibold text-[#060607] transition-colors hover:bg-neutral-200 whitespace-nowrap"
+                  <button
+                    type="button"
+                    onClick={() => setShowResume(true)}
+                    className="inline-flex items-center gap-2 rounded-full bg-white px-5 py-2.5 text-xs font-semibold text-[#060607] transition-colors hover:bg-neutral-200 cursor-pointer whitespace-nowrap"
                   >
                     <Download className="h-3.5 w-3.5" />
-                    <span>Resume PDF</span>
-                  </a>
+                    <span>Interactive CV / PDF</span>
+                  </button>
                   <a
                     href={PROFILE.githubUrl}
                     target="_blank"
@@ -523,43 +622,81 @@ export default function App() {
         </section>
 
         {/* ================================================================
-            3. TECHNICAL STACK & CAPABILITIES
+            3. TECHNICAL STACK & CAPABILITIES (Vertical Liquid Flow)
         ================================================================ */}
         <section
           id="skills"
-          className="reveal-section border-t border-white/[0.07] bg-[#060607] py-24 lg:py-28"
+          className="border-t border-white/[0.07] bg-[#060607] py-24 lg:py-28"
         >
           <div className="mx-auto max-w-[1280px] px-6 lg:px-10">
-            <div className="flex flex-col justify-between gap-4 sm:flex-row sm:items-end">
-              <div>
+            <div className="grid grid-cols-1 items-start gap-12 lg:grid-cols-12">
+              <div className="lg:sticky lg:top-28 lg:col-span-4">
                 <p className="font-mono text-xs tracking-[0.2em] text-[#DC143C]">
                   Technical Stack &amp; Capabilities
                 </p>
                 <h2 className="font-display mt-3 text-3xl font-bold tracking-tight text-white sm:text-5xl">
                   Full Stack, AI &amp; Hardware
                 </h2>
+                <p className="mt-4 text-sm leading-relaxed text-neutral-400">
+                  Programming foundations, AI-assisted web architecture, digital product tooling,
+                  and hands-on ESP32 microcontroller systems connected in one vertical build flow.
+                </p>
               </div>
-            </div>
 
-            <div className="mt-12 grid grid-cols-1 gap-5 md:grid-cols-2 lg:grid-cols-3">
-              {SKILL_GROUPS.map((group, idx) => (
+              {/* Vertical Liquid Stream + Sequential Pop-Up Boxes */}
+              <div
+                data-liquid-spine
+                className="relative flex flex-col gap-6 pl-10 sm:pl-14 lg:col-span-8"
+              >
+                {/* Vertical Liquid Conduit Track */}
                 <div
-                  key={group.id}
-                  className="group rounded-2xl border border-white/[0.08] bg-[#0F0F12] p-7 transition-colors duration-200 hover:border-[#DC143C]/50"
+                  aria-hidden="true"
+                  className="pointer-events-none absolute top-0 bottom-0 left-3.5 w-[3px] rounded-full bg-white/[0.08] sm:left-5"
                 >
-                  <div className="flex items-baseline justify-between gap-4">
-                    <h3 className="font-display text-lg font-bold text-white">
-                      {group.label}
-                    </h3>
-                    <span className="font-mono text-xs text-[#DC143C] tabular-nums">
-                      0{idx + 1}
-                    </span>
+                  <div className="h-full w-full overflow-hidden rounded-full">
+                    <div
+                      data-liquid-fill
+                      className="liquid-stream-fill h-full w-full origin-top rounded-full"
+                      style={{ transform: 'scaleY(0)' }}
+                    />
                   </div>
-                  <p className="mt-4 text-sm leading-relaxed text-neutral-400">
-                    {group.items.join(' · ')}
-                  </p>
+                  <div
+                    data-liquid-tip
+                    className="absolute top-0 -left-[6.5px] h-4 w-4 -translate-y-1/2 rounded-full bg-[#ff4d6d] shadow-[0_0_20px_5px_rgba(220,20,60,0.88)]"
+                    style={{ opacity: 0, transform: 'translate3d(0, 0, 0)' }}
+                  >
+                    <span className="absolute -top-2.5 left-1/2 h-3 w-1.5 -translate-x-1/2 rounded-t-full bg-[#ff4d6d]/60" />
+                  </div>
                 </div>
-              ))}
+
+                {SKILL_GROUPS.map((group, idx) => (
+                  <div key={group.id} data-flow-item className="relative">
+                    {/* Junction Node on Liquid Spine */}
+                    <span
+                      aria-hidden="true"
+                      className="flow-node absolute top-7 -left-[32.5px] z-10 h-4 w-4 rounded-full border-2 sm:-left-[42.5px]"
+                    />
+                    <span
+                      aria-hidden="true"
+                      className="flow-connector absolute top-[35px] -left-6 h-[2px] w-6 origin-left bg-gradient-to-r from-[#DC143C] to-transparent sm:-left-9 sm:w-9"
+                    />
+
+                    <div className="flow-card group rounded-2xl border border-white/[0.08] bg-[#0F0F12] p-6 transition-colors duration-200 hover:border-[#DC143C]/50 sm:p-7">
+                      <div className="flex items-baseline justify-between gap-4">
+                        <h3 className="font-display text-lg font-bold text-white sm:text-xl">
+                          {group.label}
+                        </h3>
+                        <span className="font-mono text-xs text-[#DC143C] tabular-nums">
+                          0{idx + 1}
+                        </span>
+                      </div>
+                      <p className="mt-3.5 text-sm leading-relaxed text-neutral-300">
+                        {group.items.join(' · ')}
+                      </p>
+                    </div>
+                  </div>
+                ))}
+              </div>
             </div>
           </div>
         </section>
@@ -645,7 +782,7 @@ export default function App() {
         ================================================================ */}
         <section
           id="experience"
-          className="reveal-section border-t border-white/[0.07] bg-[#060607] py-24 lg:py-28"
+          className="border-t border-white/[0.07] bg-[#060607] py-24 lg:py-28"
         >
           <div className="mx-auto max-w-[1280px] px-6 lg:px-10">
             <div className="flex flex-col justify-between gap-4 sm:flex-row sm:items-end">
@@ -664,7 +801,7 @@ export default function App() {
 
             <div className="mt-12 grid grid-cols-1 items-start gap-10 lg:grid-cols-12">
               {/* Crimson-lit portrait accent card with scroll-linked vertical lift */}
-              <div className="lg:col-span-4">
+              <div className="lg:sticky lg:top-28 lg:col-span-4">
                 <div
                   ref={expCardRef}
                   className="crimson-glass-grid relative overflow-hidden rounded-2xl border border-[#DC143C]/35 pt-6 shadow-[0_24px_60px_rgba(0,0,0,0.5)]"
@@ -695,22 +832,54 @@ export default function App() {
                   {EXPERIENCE.overview}
                 </p>
 
-                <div className="mt-8 grid grid-cols-1 gap-4 sm:grid-cols-2">
-                  {EXPERIENCE.tracks.map((track, idx) => (
+                {/* Vertical Liquid Flow Tracks */}
+                <div
+                  data-liquid-spine
+                  className="relative mt-8 flex flex-col gap-5 pl-10 sm:pl-14"
+                >
+                  <div
+                    aria-hidden="true"
+                    className="pointer-events-none absolute top-0 bottom-0 left-3.5 w-[3px] rounded-full bg-white/[0.08] sm:left-5"
+                  >
+                    <div className="h-full w-full overflow-hidden rounded-full">
+                      <div
+                        data-liquid-fill
+                        className="liquid-stream-fill h-full w-full origin-top rounded-full"
+                        style={{ transform: 'scaleY(0)' }}
+                      />
+                    </div>
                     <div
-                      key={track.title}
-                      className="rounded-xl border border-white/[0.08] bg-[#0F0F12] p-5 transition-colors hover:border-[#DC143C]/45"
+                      data-liquid-tip
+                      className="absolute top-0 -left-[6.5px] h-4 w-4 -translate-y-1/2 rounded-full bg-[#ff4d6d] shadow-[0_0_20px_5px_rgba(220,20,60,0.88)]"
+                      style={{ opacity: 0, transform: 'translate3d(0, 0, 0)' }}
                     >
-                      <div className="flex items-baseline justify-between gap-2">
-                        <h4 className="text-sm font-bold text-white">{track.title}</h4>
-                        <span className="font-mono text-[11px] text-[#DC143C] tabular-nums">
-                          0{idx + 1}
-                        </span>
+                      <span className="absolute -top-2.5 left-1/2 h-3 w-1.5 -translate-x-1/2 rounded-t-full bg-[#ff4d6d]/60" />
+                    </div>
+                  </div>
+
+                  {EXPERIENCE.tracks.map((track, idx) => (
+                    <div key={track.title} data-flow-item className="relative">
+                      <span
+                        aria-hidden="true"
+                        className="flow-node absolute top-7 -left-[32.5px] z-10 h-4 w-4 rounded-full border-2 sm:-left-[42.5px]"
+                      />
+                      <span
+                        aria-hidden="true"
+                        className="flow-connector absolute top-[35px] -left-6 h-[2px] w-6 origin-left bg-gradient-to-r from-[#DC143C] to-transparent sm:-left-9 sm:w-9"
+                      />
+
+                      <div className="flow-card rounded-2xl border border-white/[0.08] bg-[#0F0F12] p-6 transition-colors hover:border-[#DC143C]/45">
+                        <div className="flex items-baseline justify-between gap-2">
+                          <h4 className="text-base font-bold text-white">{track.title}</h4>
+                          <span className="font-mono text-xs text-[#DC143C] tabular-nums">
+                            0{idx + 1}
+                          </span>
+                        </div>
+                        <p className="mt-1 text-xs text-neutral-400">{track.scope}</p>
+                        <p className="mt-2.5 text-sm leading-relaxed text-neutral-300">
+                          {track.description}
+                        </p>
                       </div>
-                      <p className="mt-1 text-xs text-neutral-500">{track.scope}</p>
-                      <p className="mt-2.5 text-xs leading-relaxed text-neutral-400">
-                        {track.description}
-                      </p>
                     </div>
                   ))}
                 </div>
@@ -724,7 +893,7 @@ export default function App() {
         ================================================================ */}
         <section
           id="projects"
-          className="reveal-section border-t border-white/[0.07] bg-[#08080A] py-24 lg:py-28"
+          className="border-t border-white/[0.07] bg-[#08080A] py-24 lg:py-28"
         >
           <div className="mx-auto max-w-[1280px] px-6 lg:px-10">
             <div className="flex flex-col justify-between gap-6 sm:flex-row sm:items-end">
@@ -767,120 +936,160 @@ export default function App() {
               </div>
             </div>
 
-            <div className="mt-12 grid grid-cols-1 gap-8 md:grid-cols-2">
-              {filteredProjects.map((project, idx) => (
-                <article
-                  key={project.id}
-                  className={`group flex flex-col justify-between rounded-2xl border border-white/[0.08] bg-[#0D0E12] p-5 transition-colors duration-200 hover:border-[#DC143C]/45 sm:p-6 ${
-                    idx % 2 === 1 && projectFilter === 'all' ? 'md:mt-10' : ''
-                  }`}
+            {/* Vertical Liquid Timeline + Staggered Project Cards */}
+            <div
+              data-liquid-spine
+              className="relative mt-12 grid grid-cols-1 gap-8 pl-10 sm:pl-14 md:grid-cols-2 md:gap-x-16 md:gap-y-12 md:pl-0"
+            >
+              {/* Liquid Flow Spine (Left on mobile, Center on desktop) */}
+              <div
+                aria-hidden="true"
+                className="pointer-events-none absolute top-0 bottom-0 left-3.5 w-[3px] rounded-full bg-white/[0.08] sm:left-5 md:left-1/2 md:-translate-x-1/2"
+              >
+                <div className="h-full w-full overflow-hidden rounded-full">
+                  <div
+                    data-liquid-fill
+                    className="liquid-stream-fill h-full w-full origin-top rounded-full"
+                    style={{ transform: 'scaleY(0)' }}
+                  />
+                </div>
+                <div
+                  data-liquid-tip
+                  className="absolute top-0 -left-[6.5px] h-4 w-4 -translate-y-1/2 rounded-full bg-[#ff4d6d] shadow-[0_0_20px_5px_rgba(220,20,60,0.88)]"
+                  style={{ opacity: 0, transform: 'translate3d(0, 0, 0)' }}
                 >
-                  <div>
-                    <div className="mb-3 flex items-center justify-between gap-3">
-                      <span className="font-mono text-[11px] tracking-[0.16em] text-[#DC143C] tabular-nums">
-                        {project.index} · {project.categoryLabel.toUpperCase()}
-                      </span>
-                      {project.liveUrl ? (
-                        <span className="inline-flex items-center gap-1.5 rounded-full border border-[#DC143C]/45 bg-[#DC143C]/12 px-2.5 py-0.5 font-mono text-[10px] font-medium text-[#ff738f]">
-                          <span className="h-1.5 w-1.5 rounded-full bg-[#DC143C]" />
-                          LIVE SITE
-                        </span>
-                      ) : (
-                        <span className="font-mono text-[10px] text-neutral-500">
-                          BUILD / CASE STUDY
-                        </span>
-                      )}
-                    </div>
+                  <span className="absolute -top-2.5 left-1/2 h-3 w-1.5 -translate-x-1/2 rounded-t-full bg-[#ff4d6d]/60" />
+                </div>
+              </div>
 
-                    <div
-                      onClick={() => setSelectedProject(project)}
-                      role="button"
-                      tabIndex={0}
-                      onKeyDown={(e) => {
-                        if (e.key === 'Enter' || e.key === ' ') {
-                          e.preventDefault();
-                          setSelectedProject(project);
-                        }
-                      }}
-                      className="cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#DC143C]"
-                    >
-                      <ProjectCardVisual project={project} />
-                    </div>
+              {filteredProjects.map((project, idx) => {
+                const isRightCol = idx % 2 === 1;
+                return (
+                  <div
+                    key={project.id}
+                    data-flow-item
+                    className={`relative ${isRightCol ? 'md:mt-16' : ''}`}
+                  >
+                    {/* Junction Node & Branch Connector */}
+                    <span
+                      aria-hidden="true"
+                      className={`flow-node absolute top-7 z-10 h-4 w-4 rounded-full border-2 -left-[32.5px] sm:-left-[42.5px] ${
+                        isRightCol
+                          ? 'md:left-[-40px] md:right-auto'
+                          : 'md:left-auto md:right-[-40px]'
+                      }`}
+                    />
+                    <span
+                      aria-hidden="true"
+                      className={`flow-connector absolute top-[35px] h-[2px] w-6 sm:w-9 md:w-8 -left-6 sm:-left-9 ${
+                        isRightCol
+                          ? 'md:left-[-32px] md:right-auto origin-left bg-gradient-to-r from-[#DC143C] to-transparent'
+                          : 'md:left-auto md:right-[-32px] origin-left md:origin-right bg-gradient-to-r md:bg-gradient-to-l from-[#DC143C] to-transparent'
+                      }`}
+                    />
 
-                    <div className="mt-5 flex items-start justify-between gap-4">
+                    <article className="flow-card group flex h-full flex-col justify-between rounded-2xl border border-white/[0.08] bg-[#0D0E12] p-5 transition-colors duration-200 hover:border-[#DC143C]/45 sm:p-6">
                       <div>
-                        <h3 className="font-display text-xl font-bold text-white transition-colors group-hover:text-[#DC143C] sm:text-2xl">
+                        <div className="mb-3 flex items-center justify-between gap-3 font-mono text-[11px] tabular-nums">
+                          <span className="tracking-[0.14em] text-[#DC143C]">
+                            {project.index} · {project.categoryLabel}
+                          </span>
+                          <span className="text-neutral-400">
+                            {project.liveUrl ? 'Live on Vercel' : 'Case Study'}
+                          </span>
+                        </div>
+
+                        <div
+                          onClick={() => setSelectedProject(project)}
+                          role="button"
+                          tabIndex={0}
+                          onKeyDown={(e) => {
+                            if (e.key === 'Enter' || e.key === ' ') {
+                              e.preventDefault();
+                              setSelectedProject(project);
+                            }
+                          }}
+                          className="cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#DC143C]"
+                        >
+                          <ProjectCardVisual project={project} />
+                        </div>
+
+                        <div className="mt-5 flex items-start justify-between gap-4">
+                          <div>
+                            <h3 className="font-display text-xl font-bold text-white transition-colors group-hover:text-[#DC143C] sm:text-2xl">
+                              <button
+                                type="button"
+                                onClick={() => setSelectedProject(project)}
+                                className="text-left cursor-pointer"
+                              >
+                                {project.title}
+                              </button>
+                            </h3>
+                            <p className="mt-1 text-sm font-medium text-neutral-300">
+                              {project.subtitle}
+                            </p>
+                          </div>
                           <button
                             type="button"
                             onClick={() => setSelectedProject(project)}
-                            className="text-left cursor-pointer"
+                            aria-label={`Open details for ${project.title}`}
+                            className="mt-1 inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-full border border-white/15 text-neutral-300 transition-colors hover:border-[#DC143C] hover:bg-[#DC143C] hover:text-white cursor-pointer"
                           >
-                            {project.title}
+                            <ArrowUpRight className="h-4 w-4" />
                           </button>
-                        </h3>
-                        <p className="mt-1 text-sm font-medium text-neutral-300">
-                          {project.subtitle}
+                        </div>
+
+                        {/* Full Project Description directly visible on card */}
+                        <p className="mt-3.5 text-sm leading-relaxed text-neutral-300">
+                          {project.summary}
                         </p>
+
+                        <ul className="mt-4 space-y-1.5 border-t border-white/[0.07] pt-3.5 text-xs text-neutral-400">
+                          {project.highlights.slice(0, 2).map((item) => (
+                            <li key={item} className="flex items-start gap-2">
+                              <span className="mt-1.5 h-1 w-1 shrink-0 rounded-full bg-[#DC143C]" />
+                              <span>{item}</span>
+                            </li>
+                          ))}
+                        </ul>
                       </div>
-                      <button
-                        type="button"
-                        onClick={() => setSelectedProject(project)}
-                        aria-label={`Open details for ${project.title}`}
-                        className="mt-1 inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-full border border-white/15 text-neutral-300 transition-colors hover:border-[#DC143C] hover:bg-[#DC143C] hover:text-white cursor-pointer"
-                      >
-                        <ArrowUpRight className="h-4 w-4" />
-                      </button>
-                    </div>
 
-                    {/* Full Project Description directly visible on card */}
-                    <p className="mt-3.5 text-sm leading-relaxed text-neutral-300">
-                      {project.summary}
-                    </p>
+                      <div className="mt-5 border-t border-white/[0.08] pt-4">
+                        <p className="font-mono text-[11px] text-neutral-500">
+                          {project.stackLabel}
+                        </p>
 
-                    <ul className="mt-4 space-y-1.5 border-t border-white/[0.07] pt-3.5 text-xs text-neutral-400">
-                      {project.highlights.slice(0, 2).map((item) => (
-                        <li key={item} className="flex items-start gap-2">
-                          <span className="mt-1.5 h-1 w-1 shrink-0 rounded-full bg-[#DC143C]" />
-                          <span>{item}</span>
-                        </li>
-                      ))}
-                    </ul>
+                        <div className="mt-3.5 flex flex-wrap items-center justify-between gap-2.5">
+                          {project.liveUrl ? (
+                            <a
+                              href={project.liveUrl}
+                              target="_blank"
+                              rel="noreferrer"
+                              className="inline-flex items-center gap-1.5 rounded-full bg-[#DC143C] px-4 py-2 text-xs font-semibold text-white shadow-[0_0_20px_rgba(220,20,60,0.3)] transition-colors hover:bg-[#b51031] whitespace-nowrap"
+                            >
+                              <span>Visit Live ({project.liveUrl.replace('https://', '')})</span>
+                              <ExternalLink className="h-3.5 w-3.5" />
+                            </a>
+                          ) : (
+                            <span className="text-[11px] text-neutral-400">
+                              {project.availabilityNote}
+                            </span>
+                          )}
+
+                          <button
+                            type="button"
+                            onClick={() => setSelectedProject(project)}
+                            className="inline-flex items-center gap-1.5 rounded-full border border-white/15 px-4 py-2 text-xs font-medium text-neutral-200 transition-colors hover:border-[#DC143C] hover:text-white cursor-pointer whitespace-nowrap"
+                          >
+                            <span>Project Details</span>
+                            <ArrowUpRight className="h-3.5 w-3.5" />
+                          </button>
+                        </div>
+                      </div>
+                    </article>
                   </div>
-
-                  <div className="mt-5 border-t border-white/[0.08] pt-4">
-                    <p className="font-mono text-[11px] text-neutral-500">
-                      {project.stackLabel}
-                    </p>
-
-                    <div className="mt-3.5 flex flex-wrap items-center justify-between gap-2.5">
-                      {project.liveUrl ? (
-                        <a
-                          href={project.liveUrl}
-                          target="_blank"
-                          rel="noreferrer"
-                          className="inline-flex items-center gap-1.5 rounded-full bg-[#DC143C] px-4 py-2 text-xs font-semibold text-white shadow-[0_0_20px_rgba(220,20,60,0.3)] transition-colors hover:bg-[#b51031] whitespace-nowrap"
-                        >
-                          <span>Visit Live ({project.liveUrl.replace('https://', '')})</span>
-                          <ExternalLink className="h-3.5 w-3.5" />
-                        </a>
-                      ) : (
-                        <span className="text-[11px] text-neutral-400">
-                          {project.availabilityNote}
-                        </span>
-                      )}
-
-                      <button
-                        type="button"
-                        onClick={() => setSelectedProject(project)}
-                        className="inline-flex items-center gap-1.5 rounded-full border border-white/15 px-4 py-2 text-xs font-medium text-neutral-200 transition-colors hover:border-[#DC143C] hover:text-white cursor-pointer whitespace-nowrap"
-                      >
-                        <span>Project Details</span>
-                        <ArrowUpRight className="h-3.5 w-3.5" />
-                      </button>
-                    </div>
-                  </div>
-                </article>
-              ))}
+                );
+              })}
             </div>
           </div>
         </section>
@@ -1164,6 +1373,7 @@ export default function App() {
         project={selectedProject}
         onClose={() => setSelectedProject(null)}
       />
+      <ResumeModal open={showResume} onClose={() => setShowResume(false)} />
     </div>
   );
 }
