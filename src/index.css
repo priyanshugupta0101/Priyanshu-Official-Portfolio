@@ -169,8 +169,196 @@
   will-change: transform;
 }
 
-.animate-marquee-rtl:hover {
+.animate-marquee-rtl:hover,
+.animate-marquee-rtl[data-locked='true'] {
   animation-play-state: paused;
+}
+
+.marquee-crystal {
+  transition:
+    box-shadow 360ms ease,
+    transform 360ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.marquee-crystal[data-docked='true'] {
+  transform: scale(1.18);
+  box-shadow: 0 0 22px 4px rgba(220, 20, 60, 0.72);
+}
+
+.marquee-crystal-dot {
+  opacity: 0;
+  transform: scale(0);
+  transition:
+    opacity 320ms ease,
+    transform 380ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.marquee-crystal[data-docked='true'] .marquee-crystal-dot {
+  opacity: 1;
+  transform: scale(1);
+}
+
+/* Physics-driven 3D Tool Blocks (Obsidian + Crimson + White matching the portfolio) */
+.tools-pile.is-live {
+  position: absolute;
+  inset: 0;
+  max-width: none;
+  margin: 0;
+  padding: 0;
+  display: block;
+  pointer-events: none;
+}
+
+.tool-block {
+  --deep: 9px;
+  --sx: 0px;
+  --sy: 9px;
+  flex: none;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+  height: 76px;
+  border-radius: 20px;
+  border-style: solid;
+  border-width: 2.5px;
+  font-family: var(--font-display);
+  user-select: none;
+  -webkit-user-select: none;
+}
+
+.tool-icon {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex: none;
+  pointer-events: none;
+}
+
+.tool-logo {
+  width: 108px;
+  height: 108px;
+  border-radius: 26px;
+  padding: 0;
+}
+
+.tool-logo .tool-icon {
+  width: 56px;
+  height: 56px;
+}
+
+.tool-word {
+  padding: 0 24px 2px;
+  font-size: 28px;
+  line-height: 1;
+  font-weight: 800;
+  letter-spacing: -0.04em;
+  white-space: nowrap;
+}
+
+.tool-both {
+  padding-left: 16px;
+}
+
+.tool-both .tool-icon {
+  width: 36px;
+  height: 36px;
+}
+
+.tool-tone-light {
+  background-color: #ffffff;
+  color: #0b0b0f;
+  border-color: #0b0b0f;
+  box-shadow: var(--sx) var(--sy) 0 #880b24;
+}
+
+.tool-tone-dark {
+  background-color: #0b0b0f;
+  color: #ffffff;
+  border-color: #dc143c;
+  box-shadow: var(--sx) var(--sy) 0 #5e0719;
+}
+
+.tool-tone-crimson {
+  background-color: #dc143c;
+  color: #ffffff;
+  border-color: #ffffff;
+  box-shadow: var(--sx) var(--sy) 0 #4d0413;
+}
+
+.tools-pile.is-live .tool-block {
+  position: absolute;
+  left: 0;
+  top: 0;
+  transform: translate(0, -420px);
+  will-change: transform;
+  pointer-events: auto;
+  cursor: grab;
+  touch-action: pan-y;
+}
+
+.tools-pile.is-live .tool-block:active {
+  cursor: grabbing;
+}
+
+@media (max-width: 899px) {
+  .tool-block {
+    --deep: 7px;
+    --sy: 7px;
+    height: 52px;
+    gap: 9px;
+    border-radius: 15px;
+    border-width: 2px;
+  }
+  .tool-logo {
+    width: 72px;
+    height: 72px;
+    border-radius: 18px;
+  }
+  .tool-logo .tool-icon {
+    width: 38px;
+    height: 38px;
+  }
+  .tool-word {
+    font-size: 19px;
+    padding: 0 16px 1px;
+  }
+  .tool-both {
+    padding-left: 12px;
+  }
+  .tool-both .tool-icon {
+    width: 25px;
+    height: 25px;
+  }
+}
+
+@media (max-width: 639px) {
+  .tool-block {
+    --deep: 6px;
+    --sy: 6px;
+    height: 42px;
+    border-radius: 13px;
+  }
+  .tool-logo {
+    width: 58px;
+    height: 58px;
+    border-radius: 15px;
+  }
+  .tool-logo .tool-icon {
+    width: 30px;
+    height: 30px;
+  }
+  .tool-word {
+    font-size: 16px;
+    padding: 0 13px 1px;
+  }
+  .tool-both {
+    padding-left: 9px;
+  }
+  .tool-both .tool-icon {
+    width: 21px;
+    height: 21px;
+  }
 }
 
 /* Scroll-driven liquid flow timelines & 3 unique section animations */

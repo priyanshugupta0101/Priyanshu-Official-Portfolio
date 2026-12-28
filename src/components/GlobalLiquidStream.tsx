@@ -4,7 +4,6 @@ interface GlobalLiquidStreamProps {
   mainRef: RefObject<HTMLElement | null>;
   syncRef: MutableRefObject<(() => number) | null>;
   refreshKey?: string | number;
-  onReachEnd?: (reached: boolean) => void;
 }
 
 // Knot: [x, y, headingDeg (0 right, 90 down, 180 left, 270 up), width, handleIn?, handleOut?]
@@ -298,21 +297,16 @@ export function GlobalLiquidStream({
   mainRef,
   syncRef,
   refreshKey,
-  onReachEnd,
 }: GlobalLiquidStreamProps) {
   const svgRef = useRef<SVGSVGElement | null>(null);
   const shPathRef = useRef<SVGPathElement | null>(null);
   const sdPathRef = useRef<SVGPathElement | null>(null);
   const tpPathRef = useRef<SVGPathElement | null>(null);
-  const crystalGroupRef = useRef<SVGGElement | null>(null);
-  const crystalShRef = useRef<SVGPolygonElement | null>(null);
-  const crystalSdRef = useRef<SVGPolygonElement | null>(null);
-  const crystalTpRef = useRef<SVGPolygonElement | null>(null);
-  const dotGlowRef = useRef<SVGCircleElement | null>(null);
   const dotRef = useRef<SVGCircleElement | null>(null);
-  const reachedEndStateRef = useRef<boolean | null>(null);
-  const onReachEndRef = useRef(onReachEnd);
-  onReachEndRef.current = onReachEnd;
+
+  const lockedRef = useRef(false);
+  const dockedRef = useRef(false);
+  const lockedDiamondElRef = useRef<HTMLElement | null>(null);
 
   const engineRef = useRef<{
     seg: SampledLine | null;
@@ -321,10 +315,6 @@ export function GlobalLiquidStream({
     keys: Array<{ s: number; l: number; e: number }>;
     drawn: number;
     initialLen: number;
-    height: number;
-    crystalX: number;
-    crystalY: number;
-    crystalR: number;
   }>({
     seg: null,
     E: [0],
@@ -332,10 +322,6 @@ export function GlobalLiquidStream({
     keys: [],
     drawn: -1,
     initialLen: 260,
-    height: 4000,
-    crystalX: 600,
-    crystalY: 3900,
-    crystalR: 18,
   });
 
   useEffect(() => {
@@ -344,29 +330,35 @@ export function GlobalLiquidStream({
     const shPath = shPathRef.current;
     const sdPath = sdPathRef.current;
     const tpPath = tpPathRef.current;
-    const crystalGroup = crystalGroupRef.current;
-    const crystalSh = crystalShRef.current;
-    const crystalSd = crystalSdRef.current;
-    const crystalTp = crystalTpRef.current;
-    const dotGlowEl = dotGlowRef.current;
     const dotEl = dotRef.current;
-    if (
-      !scopeEl ||
-      !svgEl ||
-      !shPath ||
-      !sdPath ||
-      !tpPath ||
-      !crystalGroup ||
-      !crystalSh ||
-      !crystalSd ||
-      !crystalTp ||
-      !dotGlowEl ||
-      !dotEl
-    ) {
+    if (!scopeEl || !svgEl || !shPath || !sdPath || !tpPath || !dotEl) {
       return;
     }
 
     const prefersReduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+    const findBestVisibleDiamond = (vw: number): HTMLElement | null => {
+      const diamonds = Array.from(
+        document.querySelectorAll<HTMLElement>('[data-marquee-diamond]'),
+      );
+      if (!diamonds.length) return null;
+
+      let best: HTMLElement | null = null;
+      let bestDist = Infinity;
+      const targetX = vw * 0.52;
+
+      for (const el of diamonds) {
+        const r = el.getBoundingClientRect();
+        const cx = r.left + r.width * 0.5;
+        if (cx < 48 || cx > vw - 48) continue;
+        const dist = Math.abs(cx - targetX);
+        if (dist < bestDist) {
+          bestDist = dist;
+          best = el;
+        }
+      }
+      return best ?? diamonds[0];
+    };
 
     const rebuildRoute = () => {
       const vw = Math.max(scopeEl.clientWidth || window.innerWidth, 320);
@@ -384,6 +376,7 @@ export function GlobalLiquidStream({
       const hero = getRelBox(scopeEl, 'hero');
       const about = getRelBox(scopeEl, 'about');
       const skills = getRelBox(scopeEl, 'skills');
+      const tools = getRelBox(scopeEl, 'tools');
       const credentials = getRelBox(scopeEl, 'credentials');
       const experience = getRelBox(scopeEl, 'experience');
       const projects = getRelBox(scopeEl, 'projects');
@@ -494,11 +487,24 @@ export function GlobalLiquidStream({
         rawKeys.push([curY - vh * 0.6, knots.length - 1]);
       }
 
-      // 4) CREDENTIALS: Rounded sweep Right -> Left, then 360° Changing-Direction Circular Knot
-      if (credentials) {
+      // 3B) TOOLS (#tools): Sweep Right -> Left and continue cleanly behind falling tool tiles
+      if (tools) {
         const rad = isMobile ? 28 : isDesktop ? 76 : 52;
-        pushAcross(xL, Math.max(curY + 42, credentials.top + 34), rad, w);
+        pushAcross(xL, Math.max(curY + 42, tools.top + 36), rad, w);
         rawKeys.push([curY - vh * 0.6, knots.length - 1]);
+
+        const toolsEnd = Math.max(curY + 120, tools.top + tools.height - 48);
+        pushStraight(toolsEnd, w);
+        rawKeys.push([curY - vh * 0.6, knots.length - 1]);
+      }
+
+      // 4) CREDENTIALS: Ensure on Left edge, then 360° Changing-Direction Circular Knot
+      if (credentials) {
+        if (Math.abs(curX - xL) > 12) {
+          const rad = isMobile ? 28 : isDesktop ? 76 : 52;
+          pushAcross(xL, Math.max(curY + 42, credentials.top + 34), rad, w);
+          rawKeys.push([curY - vh * 0.6, knots.length - 1]);
+        }
 
         const knotR = isMobile ? 16 : isDesktop ? 32 : 24;
         const knotCx = xL + knotR * 1.15;
@@ -551,7 +557,7 @@ export function GlobalLiquidStream({
         rawKeys.push([curY - vh * 0.6, knots.length - 1]);
       }
 
-      // 8) CONTACT (#contact) -> FOOTER MARQUEE CRYSTAL DIAMOND FINALE
+      // 8) CONTACT (#contact) -> Connects directly into the REAL Marquee Diamond Crystal!
       if (contact) {
         const rad = isMobile ? 28 : isDesktop ? 76 : 52;
         pushAcross(xR, Math.max(curY + 42, contact.top + 34), rad, w);
@@ -562,22 +568,29 @@ export function GlobalLiquidStream({
         rawKeys.push([curY - vh * 0.6, knots.length - 1]);
       }
 
-      // Continue straight past the contact section into the footer and sweep center onto the Marquee Crystal Diamond
-      const crystalX = vw * 0.5;
-      const crystalY = footerMarquee ? footerMarquee.top : H - 96;
-      const crystalR = isMobile ? 12 : isDesktop ? 19 : 15;
-      const bridgeY = Math.max(curY + 34, crystalY - (isMobile ? 42 : 66));
+      const scopeRect = scopeEl.getBoundingClientRect();
+      let targetCrystalX = vw * 0.5;
+      let targetCrystalY = footerMarquee ? footerMarquee.top + footerMarquee.height * 0.5 : H - 64;
 
-      pushAcross(crystalX, bridgeY, isMobile ? 24 : 52, w);
-      pushStraight(Math.max(curY + 18, crystalY), w * 0.72);
+      if (lockedDiamondElRef.current) {
+        const dRect = lockedDiamondElRef.current.getBoundingClientRect();
+        targetCrystalX = clamp(dRect.left - scopeRect.left + dRect.width * 0.5, 42, vw - 42);
+        targetCrystalY = dRect.top - scopeRect.top + dRect.height * 0.5;
+      }
 
-      // Update SVG polygon points for the terminal Crimson Diamond Crystal matching the marquee crystal style
-      const diamondPts = (cx: number, cy: number, r: number) =>
-        `${n1(cx)},${n1(cy - r)} ${n1(cx + r)},${n1(cy)} ${n1(cx)},${n1(cy + r)} ${n1(cx - r)},${n1(cy)}`;
+      const marqueeTop = footerMarquee ? footerMarquee.top : targetCrystalY - 56;
+      const bridgeY = Math.max(curY + 28, marqueeTop - (isMobile ? 28 : 42));
 
-      crystalSh.setAttribute('points', diamondPts(crystalX + w * 0.14, crystalY + w * 0.22, crystalR));
-      crystalSd.setAttribute('points', diamondPts(crystalX, crystalY + w * 0.13, crystalR));
-      crystalTp.setAttribute('points', diamondPts(crystalX, crystalY, crystalR));
+      if (Math.abs(targetCrystalX - curX) > 28) {
+        pushAcross(targetCrystalX, bridgeY, isMobile ? 20 : 48, w * 0.85);
+      } else {
+        knots.push([targetCrystalX, bridgeY + 12, 90, w * 0.85]);
+        curX = targetCrystalX;
+        curY = bridgeY + 12;
+      }
+
+      // Flow straight into the center of the real Marquee Crystal Diamond
+      pushStraight(Math.max(curY + 16, targetCrystalY), w * 0.62);
 
       const cs = buildCurves(knots);
       const seg = sampleCurves(cs, 5);
@@ -641,10 +654,6 @@ export function GlobalLiquidStream({
         keys,
         drawn: -1,
         initialLen,
-        height: H,
-        crystalX,
-        crystalY,
-        crystalR,
       };
     };
 
@@ -675,59 +684,64 @@ export function GlobalLiquidStream({
     };
 
     const syncStream = (): number => {
+      const vh = Math.max(window.innerHeight, 1);
+      const vw = Math.max(scopeEl.clientWidth || window.innerWidth, 320);
+      const docMax = Math.max(document.documentElement.scrollHeight - vh, 1);
+      const scrollY = window.scrollY;
+
+      // Lock cleanly onto the closest centered real Marquee diamond when approaching footer
+      const marqueeTrack = document.querySelector<HTMLElement>('[data-marquee-track]');
+      const shouldLock = scrollY >= docMax - vh * 0.48;
+
+      if (shouldLock && !lockedRef.current) {
+        lockedRef.current = true;
+        if (marqueeTrack) marqueeTrack.setAttribute('data-locked', 'true');
+        lockedDiamondElRef.current = findBestVisibleDiamond(vw);
+        rebuildRoute();
+      } else if (!shouldLock && lockedRef.current && scrollY < docMax - vh * 0.62) {
+        lockedRef.current = false;
+        if (marqueeTrack) marqueeTrack.removeAttribute('data-locked');
+        if (lockedDiamondElRef.current) {
+          lockedDiamondElRef.current.removeAttribute('data-docked');
+        }
+        lockedDiamondElRef.current = null;
+        dockedRef.current = false;
+      }
+
       const st = engineRef.current;
       const seg = st.seg;
-      if (!seg || seg.L < 1) return window.innerHeight;
+      if (!seg || seg.L < 1) return vh;
 
       const scopeRect = scopeEl.getBoundingClientRect();
-      const scrollY = window.scrollY;
       const L = prefersReduced ? seg.L : clamp(reachLength(scrollY), 0, seg.L);
-      const dockedAtCrystal = L >= seg.L - 8;
+      const isDocked = L >= seg.L - 10;
 
       if (Math.abs(L - st.drawn) > 0.25) {
         st.drawn = L;
-        const round = !dockedAtCrystal;
-        const end = L;
+        const round = !isDocked;
 
-        shPath.setAttribute('d', buildRibbonStrip(seg, 0, end, 0.14, 0.22, round));
-        sdPath.setAttribute('d', buildRibbonStrip(seg, 0, end, 0, 0.13, round));
-        tpPath.setAttribute('d', buildRibbonStrip(seg, 0, end, 0, 0, round));
+        shPath.setAttribute('d', buildRibbonStrip(seg, 0, L, 0.14, 0.22, round));
+        sdPath.setAttribute('d', buildRibbonStrip(seg, 0, L, 0, 0.13, round));
+        tpPath.setAttribute('d', buildRibbonStrip(seg, 0, L, 0, 0, round));
       }
 
-      // Reveal crystal diamond cleanly as ribbon docks at the marquee border
-      const crystalProg = prefersReduced
-        ? 1
-        : clamp((L - (seg.L - 28)) / 24, 0, 1);
-      crystalGroup.style.opacity = String(n1(crystalProg));
-      crystalGroup.style.transform = `scale(${n1(lerp(0.6, 1, crystalProg))})`;
-      crystalGroup.style.transformOrigin = `${st.crystalX}px ${st.crystalY}px`;
+      if (isDocked !== dockedRef.current) {
+        dockedRef.current = isDocked;
+        const dEl = lockedDiamondElRef.current;
+        if (dEl) {
+          if (isDocked) dEl.setAttribute('data-docked', 'true');
+          else dEl.removeAttribute('data-docked');
+        }
+      }
 
       const head = pointAt(seg, L);
-      if (L < 2) {
+      if (L < 2 || isDocked || prefersReduced) {
         dotEl.style.opacity = '0';
-        dotGlowEl.style.opacity = '0';
-      } else if (dockedAtCrystal || prefersReduced) {
-        // Park white dot prominently centered inside the crimson diamond crystal!
-        dotEl.setAttribute('cx', String(n1(st.crystalX)));
-        dotEl.setAttribute('cy', String(n1(st.crystalY)));
-        dotEl.setAttribute('r', String(n1(st.crystalR * 0.28)));
-        dotEl.style.opacity = '1';
-
-        dotGlowEl.setAttribute('cx', String(n1(st.crystalX)));
-        dotGlowEl.setAttribute('cy', String(n1(st.crystalY)));
-        dotGlowEl.setAttribute('r', String(n1(st.crystalR * 0.62)));
-        dotGlowEl.style.opacity = '0.35';
       } else {
         dotEl.setAttribute('cx', String(n1(head.x)));
         dotEl.setAttribute('cy', String(n1(head.y)));
         dotEl.setAttribute('r', String(n1(head.w * 0.18)));
         dotEl.style.opacity = '1';
-        dotGlowEl.style.opacity = '0';
-      }
-
-      if (reachedEndStateRef.current !== dockedAtCrystal) {
-        reachedEndStateRef.current = dockedAtCrystal;
-        onReachEndRef.current?.(dockedAtCrystal);
       }
 
       return scopeRect.top + head.y;
@@ -744,6 +758,11 @@ export function GlobalLiquidStream({
     ro.observe(scopeEl);
 
     return () => {
+      if (lockedDiamondElRef.current) {
+        lockedDiamondElRef.current.removeAttribute('data-docked');
+      }
+      const track = document.querySelector<HTMLElement>('[data-marquee-track]');
+      if (track) track.removeAttribute('data-locked');
       syncRef.current = null;
       ro.disconnect();
     };
@@ -762,16 +781,6 @@ export function GlobalLiquidStream({
         <path ref={shPathRef} fill="rgba(0, 0, 0, 0.45)" />
         <path ref={sdPathRef} fill="#880B24" />
         <path ref={tpPathRef} fill="#DC143C" />
-
-        {/* Terminal Crimson Crystal Diamond aligned to Marquee Seam */}
-        <g ref={crystalGroupRef} style={{ opacity: 0 }}>
-          <polygon ref={crystalShRef} fill="rgba(0, 0, 0, 0.5)" />
-          <polygon ref={crystalSdRef} fill="#880B24" />
-          <polygon ref={crystalTpRef} fill="#DC143C" />
-        </g>
-
-        {/* Soft white glow halo inside diamond + crisp center white droplet dot */}
-        <circle ref={dotGlowRef} fill="#FFFFFF" style={{ opacity: 0 }} />
         <circle ref={dotRef} fill="#FFFFFF" style={{ opacity: 0 }} />
       </svg>
     </div>

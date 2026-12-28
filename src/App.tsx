@@ -23,6 +23,7 @@ import { ProjectCardVisual } from './components/ProjectCardVisual';
 import { ProjectModal } from './components/ProjectModal';
 import { ResumeModal } from './components/ResumeModal';
 import { GlobalLiquidStream } from './components/GlobalLiquidStream';
+import { ToolsSection } from './components/ToolsSection';
 import {
   ACHIEVEMENT,
   ASSETS,
@@ -59,7 +60,6 @@ export default function App() {
   const [showResume, setShowResume] = useState(false);
   const [copiedEmail, setCopiedEmail] = useState(false);
   const [activeSection, setActiveSection] = useState<string>('hero');
-  const [reachedFooterCrystal, setReachedFooterCrystal] = useState(false);
 
   const [formName, setFormName] = useState('');
   const [formEmail, setFormEmail] = useState('');
@@ -86,10 +86,6 @@ export default function App() {
     setShowIntro(false);
   }, []);
 
-  const handleStreamEndChange = useCallback((reached: boolean) => {
-    setReachedFooterCrystal(reached);
-  }, []);
-
   const handleReplayIntro = () => {
     if (lenisRef.current) {
       lenisRef.current.scrollTo(0, { immediate: true });
@@ -106,6 +102,7 @@ export default function App() {
       'hero',
       'about',
       'skills',
+      'tools',
       'credentials',
       'experience',
       'projects',
@@ -349,7 +346,6 @@ export default function App() {
           mainRef={flowScopeRef}
           syncRef={globalStreamSyncRef}
           refreshKey={projectFilter}
-          onReachEnd={handleStreamEndChange}
         />
         <main>
         {/* ================================================================
@@ -670,6 +666,11 @@ export default function App() {
             </div>
           </div>
         </section>
+
+        {/* ================================================================
+            3B. TOOLS — PHYSICS-DRIVEN DROP & INTERACTIVE STACK
+        ================================================================ */}
+        <ToolsSection />
 
         {/* ================================================================
             4. BACKGROUND & CREDENTIALS — EDUCATION & RECOGNITION
@@ -1258,6 +1259,7 @@ export default function App() {
             className="relative w-full overflow-hidden border-t border-white/[0.06] py-5"
           >
             <div
+              data-marquee-track
               aria-hidden="true"
               className="animate-marquee-rtl select-none items-center"
             >
@@ -1269,19 +1271,10 @@ export default function App() {
                         PRIYANSHU GUPTA
                       </span>
                       <span
-                        className={`relative flex h-4 w-4 shrink-0 rotate-45 items-center justify-center bg-[#DC143C] transition-shadow duration-300 sm:h-5 sm:w-5 ${
-                          reachedFooterCrystal
-                            ? 'shadow-[0_0_18px_rgba(220,20,60,0.85)]'
-                            : ''
-                        }`}
+                        data-marquee-diamond
+                        className="marquee-crystal relative z-10 flex h-4 w-4 shrink-0 rotate-45 items-center justify-center bg-[#DC143C] sm:h-5 sm:w-5"
                       >
-                        <span
-                          className={`h-1.5 w-1.5 rounded-full bg-white shadow-[0_0_8px_rgba(255,255,255,0.95)] transition-all duration-300 sm:h-2 sm:w-2 ${
-                            reachedFooterCrystal
-                              ? 'scale-100 opacity-100'
-                              : 'scale-0 opacity-0'
-                          }`}
-                        />
+                        <span className="marquee-crystal-dot h-1.5 w-1.5 rounded-full bg-white shadow-[0_0_8px_rgba(255,255,255,0.95)] sm:h-2 sm:w-2" />
                       </span>
                     </div>
                   ))}
