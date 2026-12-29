@@ -1,14 +1,17 @@
 import { useCallback, useEffect, useRef, useState, type FormEvent } from 'react';
 import Lenis from 'lenis';
 import {
+  AlertCircle,
   ArrowDown,
   ArrowUpRight,
   Award,
   Check,
+  CheckCircle2,
   Copy,
   Download,
   ExternalLink,
   GraduationCap,
+  Loader2,
   Mail,
   MapPin,
   Phone,
@@ -63,9 +66,22 @@ export default function App() {
 
   const [formName, setFormName] = useState('');
   const [formEmail, setFormEmail] = useState('');
+  const [formPhone, setFormPhone] = useState('');
   const [formSubject, setFormSubject] = useState('');
   const [formMessage, setFormMessage] = useState('');
-  const [formSubmitted, setFormSubmitted] = useState(false);
+  const [formHoney, setFormHoney] = useState('');
+  const [formStatus, setFormStatus] = useState<
+    'idle' | 'sending' | 'sent' | 'needs-activation' | 'error'
+  >('idle');
+  const [formError, setFormError] = useState('');
+  const [formNotice, setFormNotice] = useState('');
+  const [fieldErrors, setFieldErrors] = useState<{
+    name?: string;
+    email?: string;
+    subject?: string;
+    message?: string;
+  }>({});
+  const lastSentAtRef = useRef(0);
 
   const heroSectionRef = useRef<HTMLElement | null>(null);
   const flowScopeRef = useRef<HTMLDivElement | null>(null);
@@ -310,17 +326,167 @@ export default function App() {
     }
   };
 
-  const handleFormSubmit = (e: FormEvent<HTMLFormElement>) => {
-    e.preventDefault();
-    if (!formName.trim() || !formMessage.trim()) return;
-    setFormSubmitted(true);
+  const handleResetForm = () => {
+    setFormName('');
+    setFormEmail('');
+    setFormPhone('');
+    setFormSubject('');
+    setFormMessage('');
+    setFormHoney('');
+    setFormError('');
+    setFormNotice('');
+    setFieldErrors({});
+    setFormStatus('idle');
   };
 
-  const mailtoHref = `mailto:${PROFILE.email}?subject=${encodeURIComponent(
-    formSubject.trim() || `Portfolio Inquiry from ${formName}`,
-  )}&body=${encodeURIComponent(
-    `${formMessage}\n\n— ${formName}${formEmail ? ` (${formEmail})` : ''}`,
-  )}`;
+  const clearFieldError = (field: 'name' | 'email' | 'subject' | 'message') => {
+    setFieldErrors((prev) => {
+      if (!prev[field]) return prev;
+      const next = { ...prev };
+      delete next[field];
+      return next;
+    });
+    if (formStatus === 'error') {
+      setFormStatus('idle');
+      setFormError('');
+    }
+  };
+
+  const handleFormSubmit = async (e: FormEvent<HTMLFormElement>) => {
+    e.preventDefault();
+    if (formStatus === 'sending') return;
+
+    // Silent honeypot drop for automated spam bots
+    if (formHoney.trim().length > 0) {
+      setFormStatus('sent');
+      return;
+    }
+
+    const cleanName = formName.replace(/[\r\n]+/g, ' ').trim().slice(0, 100);
+    const cleanEmail = formEmail.replace(/[\r\n]+/g, '').trim().slice(0, 150);
+    const cleanPhone = formPhone.replace(/[\r\n]+/g, ' ').trim().slice(0, 30);
+    const cleanSubject = formSubject.replace(/[\r\n]+/g, ' ').trim().slice(0, 150);
+    const cleanMessage = formMessage.trim().slice(0, 3000);
+
+    const nextErrors: {
+      name?: string;
+      email?: string;
+      subject?: string;
+      message?: string;
+    } = {};
+
+    if (!cleanName) {
+      nextErrors.name = 'Enter your name — name is required.';
+    }
+    if (!cleanEmail) {
+      nextErrors.email = 'Enter your email — email is required.';
+    } else if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(cleanEmail)) {
+      nextErrors.email = 'Please enter a valid email address.';
+    }
+    if (!cleanSubject) {
+      nextErrors.subject = 'Enter a subject — subject is required.';
+    }
+    if (!cleanMessage) {
+      nextErrors.message = 'Enter your message — message is required.';
+    }
+
+    if (Object.keys(nextErrors).length > 0) {
+      setFieldErrors(nextErrors);
+      const firstError =
+        nextErrors.email ||
+        nextErrors.name ||
+        nextErrors.subject ||
+        nextErrors.message ||
+        'Please fill in all required fields.';
+      setFormError(firstError);
+      setFormStatus('error');
+      return;
+    }
+
+    setFieldErrors({});
+
+    if (Date.now() - lastSentAtRef.current < 10000) {
+      setFormError('Please wait a few seconds before sending another message.');
+      setFormStatus('error');
+      return;
+    }
+
+    setFormStatus('sending');
+    setFormError('');
+    setFormNotice('');
+
+    const controller = new AbortController();
+    const timeoutId = window.setTimeout(() => controller.abort(), 15000);
+
+    try {
+      const formTarget = (
+        import.meta.env.VITE_FORMSUBMIT_TARGET || PROFILE.email
+      )
+        .trim()
+        .replace(/^https?:\/\/formsubmit\.co\/(?:ajax\/)?/i, '');
+
+      const payload: Record<string, string> = {
+        name: cleanName,
+        email: cleanEmail,
+        phone: cleanPhone || 'Not provided',
+        subject: cleanSubject,
+        message: cleanMessage,
+        _subject: `${cleanSubject} — from ${cleanName}`,
+        _template: 'table',
+        _captcha: 'false',
+        _url: `${window.location.origin}${window.location.pathname}`,
+        _replyto: cleanEmail,
+        _honey: '',
+      };
+
+      const res = await fetch(`https://formsubmit.co/ajax/${formTarget}`, {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+          Accept: 'application/json',
+        },
+        body: JSON.stringify(payload),
+        signal: controller.signal,
+      });
+
+      let data: { success?: boolean | string; message?: string } = {};
+      try {
+        data = await res.json();
+      } catch {
+        data = {};
+      }
+
+      const msg = String(data.message || '').trim();
+      const lowerMsg = msg.toLowerCase();
+      const isOk = res.ok && (data.success === true || data.success === 'true');
+
+      if (isOk) {
+        lastSentAtRef.current = Date.now();
+        setFormStatus('sent');
+      } else if (
+        lowerMsg.includes('needs activation') ||
+        lowerMsg.includes('activate form')
+      ) {
+        lastSentAtRef.current = Date.now();
+        setFormNotice(msg);
+        setFormStatus('needs-activation');
+      } else {
+        setFormError(
+          msg || 'Could not deliver your message right now. Please try again in a moment.',
+        );
+        setFormStatus('error');
+      }
+    } catch (err) {
+      if (err instanceof DOMException && err.name === 'AbortError') {
+        setFormError('The request timed out. Please check your connection and try again.');
+      } else {
+        setFormError('Unable to send your message right now. Please check your internet connection and try again.');
+      }
+      setFormStatus('error');
+    } finally {
+      window.clearTimeout(timeoutId);
+    }
+  };
 
   return (
     <div id="top" className="min-h-screen bg-[#060607] text-[#F5F5F5]">
@@ -1100,36 +1266,69 @@ export default function App() {
               <div className="lg:col-span-7">
                 <form
                   onSubmit={handleFormSubmit}
+                  noValidate
                   className="rounded-2xl border border-white/[0.08] bg-[#0F0F12] p-6 sm:p-8"
                 >
-                  {formSubmitted ? (
-                    <div className="py-10 text-center">
-                      <p className="font-display text-2xl font-bold text-white">
-                        Draft Ready
+                  {formStatus === 'sent' ? (
+                    <div className="py-10 text-center" role="status" aria-live="polite">
+                      <div className="mx-auto flex h-14 w-14 items-center justify-center rounded-full border border-[#DC143C]/40 bg-[#DC143C]/12">
+                        <CheckCircle2 className="h-7 w-7 text-[#DC143C]" />
+                      </div>
+                      <p className="font-display mt-5 text-2xl font-bold text-white">
+                        Message Sent
                       </p>
-                      <p className="mx-auto mt-2 max-w-md text-sm text-neutral-400">
-                        Thank you for reaching out. Open your email client below to send
-                        your message directly to Priyanshu.
+                      <p className="mx-auto mt-2 max-w-md text-sm leading-relaxed text-neutral-300">
+                        Thank you, <span className="font-medium text-white">{formName.trim()}</span>. Your message has been delivered directly to Priyanshu&apos;s inbox.
                       </p>
                       <div className="mt-7 flex flex-wrap items-center justify-center gap-4">
-                        <a
-                          href={mailtoHref}
-                          className="inline-flex items-center gap-2 rounded-full bg-[#DC143C] px-6 py-3 text-xs font-semibold text-white hover:bg-[#b51031]"
-                        >
-                          <span>Open Email Draft</span>
-                          <ArrowUpRight className="h-3.5 w-3.5" />
-                        </a>
                         <button
                           type="button"
-                          onClick={() => setFormSubmitted(false)}
-                          className="rounded-full border border-white/15 px-5 py-3 text-xs font-medium text-neutral-300 hover:text-white cursor-pointer"
+                          onClick={handleResetForm}
+                          className="rounded-full bg-[#DC143C] px-6 py-3 text-xs font-semibold text-white transition-colors hover:bg-[#b51031] cursor-pointer"
                         >
-                          Edit Message
+                          Send Another Message
+                        </button>
+                      </div>
+                    </div>
+                  ) : formStatus === 'needs-activation' ? (
+                    <div className="py-10 text-center" role="status" aria-live="polite">
+                      <div className="mx-auto flex h-14 w-14 items-center justify-center rounded-full border border-[#DC143C]/40 bg-[#DC143C]/12">
+                        <Mail className="h-6 w-6 text-[#DC143C]" />
+                      </div>
+                      <p className="font-display mt-5 text-2xl font-bold text-white">
+                        Check Inbox to Activate
+                      </p>
+                      <p className="mx-auto mt-2 max-w-md text-sm leading-relaxed text-neutral-300">
+                        {formNotice ||
+                          `A one-time activation email has been sent to ${PROFILE.email}. Click Activate Form once in that email, and every message after will arrive automatically.`}
+                      </p>
+                      <p className="mx-auto mt-3 max-w-md text-xs leading-relaxed text-neutral-400">
+                        If you already activated once, share the random code/URL shown in that FormSubmit activation email so this form uses the permanent activated endpoint across preview and live links.
+                      </p>
+                      <div className="mt-7 flex flex-wrap items-center justify-center gap-4">
+                        <button
+                          type="button"
+                          onClick={() => setFormStatus('idle')}
+                          className="rounded-full border border-white/15 px-5 py-3 text-xs font-medium text-neutral-200 transition-colors hover:border-[#DC143C] hover:text-white cursor-pointer"
+                        >
+                          Back to Form
                         </button>
                       </div>
                     </div>
                   ) : (
                     <div className="space-y-5">
+                      {/* Hidden spam honeypot field */}
+                      <input
+                        type="text"
+                        name="_honey"
+                        tabIndex={-1}
+                        autoComplete="off"
+                        value={formHoney}
+                        onChange={(e) => setFormHoney(e.target.value)}
+                        aria-hidden="true"
+                        className="pointer-events-none absolute -left-[9999px] h-0 w-0 opacity-0"
+                      />
+
                       <div className="grid grid-cols-1 gap-5 sm:grid-cols-2">
                         <div>
                           <label htmlFor="c-name" className="block text-xs font-medium text-neutral-300">
@@ -1137,12 +1336,22 @@ export default function App() {
                           </label>
                           <input
                             id="c-name"
+                            name="name"
                             type="text"
-                            required
+                            maxLength={100}
                             value={formName}
-                            onChange={(e) => setFormName(e.target.value)}
+                            aria-invalid={Boolean(fieldErrors.name)}
+                            onChange={(e) => {
+                              setFormName(e.target.value);
+                              clearFieldError('name');
+                            }}
+                            disabled={formStatus === 'sending'}
                             placeholder="Aarav Sharma"
-                            className="mt-2 w-full rounded-xl border border-white/10 bg-[#08080A] px-4 py-3 text-sm text-white placeholder:text-neutral-600 focus:border-[#DC143C] focus:outline-none"
+                            className={`mt-2 w-full rounded-xl border bg-[#08080A] px-4 py-3 text-sm text-white placeholder:text-neutral-600 focus:border-[#DC143C] focus:outline-none disabled:opacity-60 ${
+                              fieldErrors.name
+                                ? 'border-[#DC143C] bg-[#16060A]'
+                                : 'border-white/10'
+                            }`}
                           />
                         </div>
                         <div>
@@ -1151,28 +1360,67 @@ export default function App() {
                           </label>
                           <input
                             id="c-email"
+                            name="email"
                             type="email"
-                            required
+                            maxLength={150}
                             value={formEmail}
-                            onChange={(e) => setFormEmail(e.target.value)}
+                            aria-invalid={Boolean(fieldErrors.email)}
+                            onChange={(e) => {
+                              setFormEmail(e.target.value);
+                              clearFieldError('email');
+                            }}
+                            disabled={formStatus === 'sending'}
                             placeholder="you@example.com"
-                            className="mt-2 w-full rounded-xl border border-white/10 bg-[#08080A] px-4 py-3 text-sm text-white placeholder:text-neutral-600 focus:border-[#DC143C] focus:outline-none"
+                            className={`mt-2 w-full rounded-xl border bg-[#08080A] px-4 py-3 text-sm text-white placeholder:text-neutral-600 focus:border-[#DC143C] focus:outline-none disabled:opacity-60 ${
+                              fieldErrors.email
+                                ? 'border-[#DC143C] bg-[#16060A]'
+                                : 'border-white/10'
+                            }`}
                           />
                         </div>
                       </div>
 
-                      <div>
-                        <label htmlFor="c-subject" className="block text-xs font-medium text-neutral-300">
-                          Subject
-                        </label>
-                        <input
-                          id="c-subject"
-                          type="text"
-                          value={formSubject}
-                          onChange={(e) => setFormSubject(e.target.value)}
-                          placeholder="Website, AR/QR menu, or collaboration"
-                          className="mt-2 w-full rounded-xl border border-white/10 bg-[#08080A] px-4 py-3 text-sm text-white placeholder:text-neutral-600 focus:border-[#DC143C] focus:outline-none"
-                        />
+                      <div className="grid grid-cols-1 gap-5 sm:grid-cols-2">
+                        <div>
+                          <label htmlFor="c-phone" className="block text-xs font-medium text-neutral-300">
+                            Contact Phone Number <span className="text-neutral-500">(optional)</span>
+                          </label>
+                          <input
+                            id="c-phone"
+                            name="phone"
+                            type="tel"
+                            maxLength={30}
+                            value={formPhone}
+                            onChange={(e) => setFormPhone(e.target.value)}
+                            disabled={formStatus === 'sending'}
+                            placeholder="+91 98765 43210"
+                            className="mt-2 w-full rounded-xl border border-white/10 bg-[#08080A] px-4 py-3 text-sm text-white placeholder:text-neutral-600 focus:border-[#DC143C] focus:outline-none disabled:opacity-60"
+                          />
+                        </div>
+                        <div>
+                          <label htmlFor="c-subject" className="block text-xs font-medium text-neutral-300">
+                            Subject
+                          </label>
+                          <input
+                            id="c-subject"
+                            name="subject"
+                            type="text"
+                            maxLength={150}
+                            value={formSubject}
+                            aria-invalid={Boolean(fieldErrors.subject)}
+                            onChange={(e) => {
+                              setFormSubject(e.target.value);
+                              clearFieldError('subject');
+                            }}
+                            disabled={formStatus === 'sending'}
+                            placeholder="Website, AR/QR menu, or collaboration"
+                            className={`mt-2 w-full rounded-xl border bg-[#08080A] px-4 py-3 text-sm text-white placeholder:text-neutral-600 focus:border-[#DC143C] focus:outline-none disabled:opacity-60 ${
+                              fieldErrors.subject
+                                ? 'border-[#DC143C] bg-[#16060A]'
+                                : 'border-white/10'
+                            }`}
+                          />
+                        </div>
                       </div>
 
                       <div>
@@ -1181,21 +1429,51 @@ export default function App() {
                         </label>
                         <textarea
                           id="c-msg"
+                          name="message"
                           rows={5}
-                          required
+                          maxLength={3000}
                           value={formMessage}
-                          onChange={(e) => setFormMessage(e.target.value)}
+                          aria-invalid={Boolean(fieldErrors.message)}
+                          onChange={(e) => {
+                            setFormMessage(e.target.value);
+                            clearFieldError('message');
+                          }}
+                          disabled={formStatus === 'sending'}
                           placeholder="Share a quick overview of what you want to build."
-                          className="mt-2 w-full resize-y rounded-xl border border-white/10 bg-[#08080A] px-4 py-3 text-sm text-white placeholder:text-neutral-600 focus:border-[#DC143C] focus:outline-none"
+                          className={`mt-2 w-full resize-y rounded-xl border bg-[#08080A] px-4 py-3 text-sm text-white placeholder:text-neutral-600 focus:border-[#DC143C] focus:outline-none disabled:opacity-60 ${
+                            fieldErrors.message
+                              ? 'border-[#DC143C] bg-[#16060A]'
+                              : 'border-white/10'
+                          }`}
                         />
                       </div>
 
+                      {formStatus === 'error' && formError && (
+                        <div
+                          role="alert"
+                          className="flex items-start gap-2.5 rounded-xl border border-red-500/70 bg-red-950/50 px-4 py-3 text-xs font-medium leading-relaxed text-red-200"
+                        >
+                          <AlertCircle className="mt-0.5 h-4 w-4 shrink-0 text-red-400" />
+                          <span>{formError}</span>
+                        </div>
+                      )}
+
                       <button
                         type="submit"
-                        className="inline-flex w-full items-center justify-center gap-2 rounded-xl bg-[#DC143C] px-6 py-3.5 text-xs font-bold tracking-[0.14em] text-white transition-colors hover:bg-[#b51031] sm:w-auto cursor-pointer"
+                        disabled={formStatus === 'sending'}
+                        className="inline-flex w-full items-center justify-center gap-2 rounded-xl bg-[#DC143C] px-6 py-3.5 text-xs font-bold tracking-[0.14em] text-white transition-colors hover:bg-[#b51031] disabled:cursor-not-allowed disabled:opacity-75 sm:w-auto cursor-pointer"
                       >
-                        <Send className="h-3.5 w-3.5" />
-                        <span>Send Message</span>
+                        {formStatus === 'sending' ? (
+                          <>
+                            <Loader2 className="h-3.5 w-3.5 animate-spin" />
+                            <span>Sending...</span>
+                          </>
+                        ) : (
+                          <>
+                            <Send className="h-3.5 w-3.5" />
+                            <span>Send Message</span>
+                          </>
+                        )}
                       </button>
                     </div>
                   )}
