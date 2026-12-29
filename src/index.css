@@ -361,6 +361,33 @@
   }
 }
 
+/* Vault section — deep galaxy nebula background + cohesive two-column project cards */
+.vault-galaxy-bg {
+  background-color: #040308;
+  background-image:
+    radial-gradient(ellipse 75% 48% at 22% 28%, rgba(88, 28, 135, 0.24) 0%, transparent 62%),
+    radial-gradient(ellipse 68% 46% at 78% 66%, rgba(190, 18, 60, 0.22) 0%, transparent 62%),
+    radial-gradient(ellipse 52% 40% at 50% 44%, rgba(30, 58, 138, 0.16) 0%, transparent 66%),
+    radial-gradient(ellipse 90% 60% at 50% 50%, rgba(12, 8, 24, 0.4) 0%, rgba(4, 3, 8, 0.96) 100%);
+}
+
+.vault-card {
+  background: linear-gradient(155deg, rgba(16, 14, 24, 0.94) 0%, rgba(10, 9, 15, 0.96) 100%);
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  box-shadow: 0 18px 44px rgba(0, 0, 0, 0.52);
+  transition:
+    border-color 220ms ease,
+    box-shadow 220ms ease,
+    background-color 220ms ease;
+}
+
+.vault-card:hover {
+  border-color: rgba(220, 20, 60, 0.62);
+  box-shadow:
+    0 22px 52px rgba(0, 0, 0, 0.62),
+    0 0 28px rgba(220, 20, 60, 0.18);
+}
+
 /* Scroll-driven liquid flow timelines & 3 unique section animations */
 @keyframes liquid-sheen {
   0% {

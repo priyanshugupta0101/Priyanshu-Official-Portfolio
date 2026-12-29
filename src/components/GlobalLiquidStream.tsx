@@ -363,7 +363,6 @@ export function GlobalLiquidStream({
     const rebuildRoute = () => {
       const vw = Math.max(scopeEl.clientWidth || window.innerWidth, 320);
       const vh = Math.max(window.innerHeight, 1);
-      const H = Math.max(scopeEl.scrollHeight, 1200);
       const isMobile = vw < 640;
       const isDesktop = vw >= 1024;
 
@@ -379,10 +378,18 @@ export function GlobalLiquidStream({
       const tools = getRelBox(scopeEl, 'tools');
       const credentials = getRelBox(scopeEl, 'credentials');
       const experience = getRelBox(scopeEl, 'experience');
-      const projects = getRelBox(scopeEl, 'projects');
       const architecture = getRelBox(scopeEl, 'architecture');
       const contact = getRelBox(scopeEl, 'contact');
       const footerMarquee = getRelBox(scopeEl, 'footer-marquee');
+      const siteFooter = getRelBox(scopeEl, 'site-footer');
+      const H = Math.max(
+        footerMarquee
+          ? footerMarquee.top + footerMarquee.height
+          : siteFooter
+            ? siteFooter.top + siteFooter.height
+            : scopeEl.offsetHeight,
+        1200,
+      );
 
       const knots: Knot[] = [[xL, startY, 90, wHero]];
       const rawKeys: Array<[number, number]> = [];
@@ -525,42 +532,31 @@ export function GlobalLiquidStream({
         rawKeys.push([curY - vh * 0.6, knots.length - 1]);
       }
 
-      // 6) PROJECTS (#projects): Rounded sweep Left -> Right, then strictly straight vertical down Right edge
-      if (projects) {
-        const rad = isMobile ? 28 : isDesktop ? 76 : 52;
-        pushAcross(xR, Math.max(curY + 42, projects.top + 34), rad, w);
-        rawKeys.push([curY - vh * 0.6, knots.length - 1]);
-
-        const projEnd = Math.max(curY + 80, projects.top + projects.height - 56);
-        pushStraight(projEnd, w);
-        rawKeys.push([curY - vh * 0.6, knots.length - 1]);
-      }
-
-      // 7) ARCHITECTURE (#architecture): Rounded sweep Right -> Left, then Circular Knot + Spiral Orbit on Left
+      // 6) VAULT / PROJECTS (#architecture): Rounded sweep Left -> Right, Circular Knot + Spiral Orbit
       if (architecture) {
         const rad = isMobile ? 28 : isDesktop ? 76 : 52;
-        pushAcross(xL, Math.max(curY + 42, architecture.top + 34), rad, w);
+        pushAcross(xR, Math.max(curY + 42, architecture.top + 34), rad, w);
         rawKeys.push([curY - vh * 0.6, knots.length - 1]);
 
         const knotR = isMobile ? 16 : isDesktop ? 32 : 24;
-        const knotCx = xL + knotR * 1.15;
+        const knotCx = xR - knotR * 1.15;
         const knotCy = Math.max(curY + knotR * 2.2, architecture.top + architecture.height * 0.44);
-        pushCircularKnot(knotCx, knotCy, knotR, 1, w);
+        pushCircularKnot(knotCx, knotCy, knotR, -1, w);
 
         const realignY = curY + 40;
-        knots.push([xL, realignY, 90, w]);
-        curX = xL;
+        knots.push([xR, realignY, 90, w]);
+        curX = xR;
         curY = realignY;
 
         const archEnd = Math.max(curY + 140, architecture.top + architecture.height - 48);
-        pushSpiralCoil(xL, curY + 12, archEnd, isMobile ? 16 : isDesktop ? 38 : 26, 1, w);
+        pushSpiralCoil(xR, curY + 12, archEnd, isMobile ? 16 : isDesktop ? 38 : 26, -1, w);
         rawKeys.push([curY - vh * 0.6, knots.length - 1]);
       }
 
       // 8) CONTACT (#contact) -> Connects directly into the REAL Marquee Diamond Crystal!
       if (contact) {
         const rad = isMobile ? 28 : isDesktop ? 76 : 52;
-        pushAcross(xR, Math.max(curY + 42, contact.top + 34), rad, w);
+        pushAcross(xL, Math.max(curY + 42, contact.top + 34), rad, w);
         rawKeys.push([curY - vh * 0.6, knots.length - 1]);
 
         const contactBottomY = Math.max(curY + 80, contact.top + contact.height - 32);
@@ -771,11 +767,11 @@ export function GlobalLiquidStream({
   return (
     <div
       aria-hidden="true"
-      className="pointer-events-none absolute inset-x-0 top-0 z-[5] overflow-hidden"
+      className="pointer-events-none absolute inset-0 z-[5] overflow-hidden"
     >
       <svg
         ref={svgRef}
-        className="block w-full overflow-visible"
+        className="block h-full w-full overflow-hidden"
         preserveAspectRatio="none"
       >
         <path ref={shPathRef} fill="rgba(0, 0, 0, 0.45)" />

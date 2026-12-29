@@ -8,8 +8,7 @@ const MENU_ITEMS = [
   { id: 'tools', href: '#tools', label: 'Tools' },
   { id: 'credentials', href: '#credentials', label: 'Education' },
   { id: 'experience', href: '#experience', label: 'Experience' },
-  { id: 'projects', href: '#projects', label: 'Projects' },
-  { id: 'architecture', href: '#architecture', label: 'Architecture' },
+  { id: 'architecture', href: '#architecture', label: 'Projects' },
   { id: 'contact', href: '#contact', label: 'Contact' },
 ] as const;
 
@@ -20,8 +19,7 @@ const SECTION_LABELS: Record<string, string> = {
   tools: 'Tools',
   credentials: 'Education',
   experience: 'Experience',
-  projects: 'Projects',
-  architecture: 'Architecture',
+  architecture: 'Projects',
   contact: 'Contact',
 };
 

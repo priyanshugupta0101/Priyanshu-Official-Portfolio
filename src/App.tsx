@@ -9,7 +9,6 @@ import {
   CheckCircle2,
   Copy,
   Download,
-  ExternalLink,
   GraduationCap,
   Loader2,
   Mail,
@@ -21,8 +20,7 @@ import { Navbar } from './components/Navbar';
 import { IntroOverlay } from './components/IntroOverlay';
 import { CustomCursor } from './components/CustomCursor';
 import { HeroScene3D } from './components/HeroScene3D';
-import { ShowcaseStage3D } from './components/ShowcaseStage3D';
-import { ProjectCardVisual } from './components/ProjectCardVisual';
+import { BlackHoleProjectsStage } from './components/BlackHoleProjectsStage';
 import { ProjectModal } from './components/ProjectModal';
 import { ResumeModal } from './components/ResumeModal';
 import { GlobalLiquidStream } from './components/GlobalLiquidStream';
@@ -33,9 +31,7 @@ import {
   EDUCATION,
   EXPERIENCE,
   PROFILE,
-  PROJECTS,
   SKILL_GROUPS,
-  type ProjectCategory,
   type ProjectItem,
 } from './data/portfolio';
 
@@ -58,7 +54,6 @@ export default function App() {
     y: number;
   } | null>(null);
 
-  const [projectFilter, setProjectFilter] = useState<ProjectCategory>('all');
   const [selectedProject, setSelectedProject] = useState<ProjectItem | null>(null);
   const [showResume, setShowResume] = useState(false);
   const [copiedEmail, setCopiedEmail] = useState(false);
@@ -121,7 +116,6 @@ export default function App() {
       'tools',
       'credentials',
       'experience',
-      'projects',
       'architecture',
       'contact',
     ] as const;
@@ -265,13 +259,6 @@ export default function App() {
   }, []);
 
   useEffect(() => {
-    const id = requestAnimationFrame(() => {
-      updateLiquidFlowsRef.current?.();
-    });
-    return () => cancelAnimationFrame(id);
-  }, [projectFilter]);
-
-  useEffect(() => {
     if (!lenisRef.current) return;
     if (showIntro || selectedProject || showResume) lenisRef.current.stop();
     else lenisRef.current.start();
@@ -310,11 +297,6 @@ export default function App() {
       y: rect.top - hRect.top + rect.height / 2,
     });
   };
-
-  const filteredProjects =
-    projectFilter === 'all'
-      ? PROJECTS
-      : PROJECTS.filter((p) => p.category === projectFilter);
 
   const handleCopyEmail = async () => {
     try {
@@ -511,7 +493,6 @@ export default function App() {
         <GlobalLiquidStream
           mainRef={flowScopeRef}
           syncRef={globalStreamSyncRef}
-          refreshKey={projectFilter}
         />
         <main>
         {/* ================================================================
@@ -598,7 +579,7 @@ export default function App() {
 
             <div className="relative z-10 flex w-full max-w-sm flex-col gap-3 sm:flex-row">
               <a
-                href="#projects"
+                href="#architecture"
                 className="inline-flex flex-1 items-center justify-center gap-2 rounded-xl bg-[#DC143C] px-5 py-3.5 text-xs font-bold tracking-[0.15em] text-white shadow-[0_0_28px_rgba(220,20,60,0.42)] transition-colors hover:bg-[#b51031] whitespace-nowrap"
               >
                 <span>01. Explore Work</span>
@@ -691,7 +672,7 @@ export default function App() {
                 </p>
                 <div className="flex items-center gap-3 pt-1">
                   <a
-                    href="#projects"
+                    href="#architecture"
                     className="inline-flex items-center justify-center gap-2 rounded-xl bg-[#DC143C] px-5 py-3 text-xs font-bold tracking-[0.14em] text-white shadow-[0_0_28px_rgba(220,20,60,0.44)] transition-colors hover:bg-[#b51031] whitespace-nowrap"
                   >
                     <span>Explore Work</span>
@@ -997,196 +978,17 @@ export default function App() {
         </section>
 
         {/* ================================================================
-            6. FEATURED PROJECTS (crimson-framed cards + case study drawer)
-        ================================================================ */}
-        <section
-          id="projects"
-          className="border-t border-white/[0.07] bg-[#08080A] py-24 lg:py-28"
-        >
-          <div className="relative z-10 mx-auto max-w-[1280px] pl-9 pr-9 sm:pl-16 sm:pr-16 lg:pl-20 lg:pr-20">
-            <div className="flex flex-col justify-between gap-6 sm:flex-row sm:items-end">
-              <div>
-                <p className="font-mono text-xs tracking-[0.2em] text-[#DC143C]">
-                  Featured Projects
-                </p>
-                <h2 className="font-display mt-3 text-3xl font-bold tracking-tight text-white sm:text-5xl">
-                  Web, Commerce &amp; Hardware
-                </h2>
-              </div>
-
-              <div
-                className="flex w-fit items-center gap-1 rounded-full border border-white/10 bg-[#101013] p-1"
-                role="tablist"
-                aria-label="Filter projects"
-              >
-                {(
-                  [
-                    { id: 'all', label: 'All Projects' },
-                    { id: 'web', label: 'Web & Commerce' },
-                    { id: 'hardware', label: 'Hardware & Sim' },
-                  ] as const
-                ).map((tab) => (
-                  <button
-                    key={tab.id}
-                    type="button"
-                    role="tab"
-                    aria-selected={projectFilter === tab.id}
-                    onClick={() => setProjectFilter(tab.id)}
-                    className={`rounded-full px-4 py-1.5 text-xs font-semibold transition-colors whitespace-nowrap shrink-0 cursor-pointer ${
-                      projectFilter === tab.id
-                        ? 'bg-[#DC143C] text-white'
-                        : 'text-neutral-400 hover:text-white'
-                    }`}
-                  >
-                    {tab.label}
-                  </button>
-                ))}
-              </div>
-            </div>
-
-            {/* Staggered Project Cards synced directly to the continuous main pipeline */}
-            <div className="relative mt-12 grid grid-cols-1 gap-8 md:grid-cols-2 md:gap-x-10 md:gap-y-12">
-              {filteredProjects.map((project, idx) => {
-                const isRightCol = idx % 2 === 1;
-                return (
-                  <div
-                    key={project.id}
-                    className={`relative ${isRightCol ? 'md:mt-16' : ''}`}
-                  >
-                    <article
-                      data-flow-card
-                      style={{ transitionDelay: `${(idx % 2) * 85}ms` }}
-                      className={`group flex h-full flex-col justify-between rounded-2xl border border-white/[0.08] bg-[#0D0E12] p-5 transition-colors duration-200 hover:border-[#DC143C]/45 sm:p-6 ${
-                        isRightCol ? 'flow-card-right' : 'flow-card-left'
-                      }`}
-                    >
-                      <div>
-                        <div className="mb-3 flex items-center justify-between gap-3 font-mono text-[11px] tabular-nums">
-                          <span className="tracking-[0.14em] text-[#DC143C]">
-                            {project.index} · {project.categoryLabel}
-                          </span>
-                          <span className="text-neutral-400">
-                            {project.liveUrl ? 'Live on Vercel' : 'Case Study'}
-                          </span>
-                        </div>
-
-                        <div
-                          onClick={() => setSelectedProject(project)}
-                          role="button"
-                          tabIndex={0}
-                          onKeyDown={(e) => {
-                            if (e.key === 'Enter' || e.key === ' ') {
-                              e.preventDefault();
-                              setSelectedProject(project);
-                            }
-                          }}
-                          className="cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#DC143C]"
-                        >
-                          <ProjectCardVisual project={project} />
-                        </div>
-
-                        <div className="mt-5 flex items-start justify-between gap-4">
-                          <div>
-                            <h3 className="font-display text-xl font-bold text-white transition-colors group-hover:text-[#DC143C] sm:text-2xl">
-                              <button
-                                type="button"
-                                onClick={() => setSelectedProject(project)}
-                                className="text-left cursor-pointer"
-                              >
-                                {project.title}
-                              </button>
-                            </h3>
-                            <p className="mt-1 text-sm font-medium text-neutral-300">
-                              {project.subtitle}
-                            </p>
-                          </div>
-                          <button
-                            type="button"
-                            onClick={() => setSelectedProject(project)}
-                            aria-label={`Open details for ${project.title}`}
-                            className="mt-1 inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-full border border-white/15 text-neutral-300 transition-colors hover:border-[#DC143C] hover:bg-[#DC143C] hover:text-white cursor-pointer"
-                          >
-                            <ArrowUpRight className="h-4 w-4" />
-                          </button>
-                        </div>
-
-                        {/* Full Project Description directly visible on card */}
-                        <p className="mt-3.5 text-sm leading-relaxed text-neutral-300">
-                          {project.summary}
-                        </p>
-
-                        <ul className="mt-4 space-y-1.5 border-t border-white/[0.07] pt-3.5 text-xs text-neutral-400">
-                          {project.highlights.slice(0, 2).map((item) => (
-                            <li key={item} className="flex items-start gap-2">
-                              <span className="mt-1.5 h-1 w-1 shrink-0 rounded-full bg-[#DC143C]" />
-                              <span>{item}</span>
-                            </li>
-                          ))}
-                        </ul>
-                      </div>
-
-                      <div className="mt-5 border-t border-white/[0.08] pt-4">
-                        <p className="font-mono text-[11px] text-neutral-500">
-                          {project.stackLabel}
-                        </p>
-
-                        <div className="mt-3.5 flex flex-wrap items-center justify-between gap-2.5">
-                          {project.liveUrl ? (
-                            <a
-                              href={project.liveUrl}
-                              target="_blank"
-                              rel="noreferrer"
-                              className="inline-flex items-center gap-1.5 rounded-full bg-[#DC143C] px-4 py-2 text-xs font-semibold text-white shadow-[0_0_20px_rgba(220,20,60,0.3)] transition-colors hover:bg-[#b51031] whitespace-nowrap"
-                            >
-                              <span>Visit Live ({project.liveUrl.replace('https://', '')})</span>
-                              <ExternalLink className="h-3.5 w-3.5" />
-                            </a>
-                          ) : (
-                            <span className="text-[11px] text-neutral-400">
-                              {project.availabilityNote}
-                            </span>
-                          )}
-
-                          <button
-                            type="button"
-                            onClick={() => setSelectedProject(project)}
-                            className="inline-flex items-center gap-1.5 rounded-full border border-white/15 px-4 py-2 text-xs font-medium text-neutral-200 transition-colors hover:border-[#DC143C] hover:text-white cursor-pointer whitespace-nowrap"
-                          >
-                            <span>Project Details</span>
-                            <ArrowUpRight className="h-3.5 w-3.5" />
-                          </button>
-                        </div>
-                      </div>
-                    </article>
-                  </div>
-                );
-              })}
-            </div>
-          </div>
-        </section>
-
-        {/* ================================================================
-            7. INTERACTIVE 3D ENGINEERING STAGE
+            6. PROJECTS (Galaxy spiral black hole -> two vertical columns)
         ================================================================ */}
         <section
           id="architecture"
-          className="border-t border-white/[0.07] bg-[#060607] py-24 lg:py-28"
+          className="vault-galaxy-bg relative border-t border-white/[0.07] py-20 lg:py-28"
         >
           <div className="reveal-section relative z-10 mx-auto max-w-[1280px] pl-9 pr-9 sm:pl-16 sm:pr-16 lg:pl-20 lg:pr-20">
-            <div className="mb-10 text-center">
-              <p className="font-mono text-xs tracking-[0.2em] text-[#DC143C]">
-                Interactive 3D Core
-              </p>
-              <h2 className="font-display mt-3 text-3xl font-bold tracking-tight text-white sm:text-4xl">
-                Architecture in Motion
-              </h2>
-              <p className="mx-auto mt-2 max-w-2xl text-sm text-neutral-400">
-                Drag to rotate the 3D core, click the orbital floor to spin the planets
-                around the center, and select any of the four field planets to explore its
-                projects.
-              </p>
-            </div>
-            <ShowcaseStage3D onSelectProject={setSelectedProject} />
+            <h2 className="font-display mb-10 text-center text-3xl font-bold tracking-tight text-white sm:text-5xl">
+              Projects
+            </h2>
+            <BlackHoleProjectsStage onSelectProject={setSelectedProject} />
           </div>
         </section>
 
@@ -1487,9 +1289,9 @@ export default function App() {
         {/* FOOTER */}
         <footer
           id="site-footer"
-          className="overflow-hidden border-t border-white/[0.08] bg-[#050506] pt-14"
+          className="overflow-hidden border-t border-white/[0.08] bg-[#050506] pt-12 pb-0"
         >
-          <div className="relative z-10 mx-auto flex max-w-[1280px] flex-col items-start justify-between gap-6 pl-9 pr-9 pb-10 sm:flex-row sm:items-end sm:pl-16 sm:pr-16 lg:pl-20 lg:pr-20">
+          <div className="relative z-10 mx-auto flex max-w-[1280px] flex-col items-start justify-between gap-6 pl-9 pr-9 pb-8 sm:flex-row sm:items-end sm:pl-16 sm:pr-16 lg:pl-20 lg:pr-20">
             <div>
               <p className="font-display text-lg font-bold tracking-wide text-white">
                 {PROFILE.fullName}
@@ -1534,7 +1336,7 @@ export default function App() {
 
           <div
             id="footer-marquee"
-            className="relative w-full overflow-hidden border-t border-white/[0.06] py-5"
+            className="relative w-full overflow-hidden border-t border-white/[0.06] py-4 sm:py-5"
           >
             <div
               data-marquee-track

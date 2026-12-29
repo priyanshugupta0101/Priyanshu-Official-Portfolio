@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useRef, useState, type ReactNode } from 'react';
-import { RotateCcw } from 'lucide-react';
+import { RotateCcw, Volume2, VolumeX } from 'lucide-react';
+import { soundEngine } from '../utils/soundFx';
 
 type ToolVariant = 'logo-text' | 'logo-only' | 'text-only';
 type ToolTone = 'light' | 'dark' | 'crimson';
@@ -444,6 +445,7 @@ class ToolPileSimulation {
 
   private air = 80;
   private help = 200;
+  private lastImpactAt = new WeakMap<RigidBlock, number>();
 
   constructor(host: HTMLElement, list: HTMLElement) {
     this.host = host;
@@ -483,6 +485,7 @@ class ToolPileSimulation {
     this.last = 0;
     this.over = 0;
     this.hits = [];
+    this.lastImpactAt = new WeakMap<RigidBlock, number>();
     this.on = true;
     this.wake();
 
@@ -652,6 +655,22 @@ class ToolPileSimulation {
         Math.min(260, (Math.max(0, -c.gap - SLOP) * 0.16) / DT) +
         (relN < -260 ? -relN * 0.16 : 0);
 
+      // Synchronized collision audio on fresh, real impacts only
+      const impactSpeed = -relN;
+      if (impactSpeed > 185) {
+        const isFloor = !A.im || !B.im;
+        const dyn = A.im ? A : B;
+        const nowMs = performance.now();
+        const prevMs = this.lastImpactAt.get(dyn) ?? 0;
+        if (nowMs - prevMs > 78) {
+          this.lastImpactAt.set(dyn, nowMs);
+          const intensity = Math.min(1, (impactSpeed - 140) / 1150);
+          const sizeFactor = Math.min(1, (dyn.w * dyn.h) / 5200);
+          const pan = (c.x / Math.max(1, this.W) - 0.5) * 1.4;
+          soundEngine.playBlockImpact(intensity, isFloor, sizeFactor, pan);
+        }
+      }
+
       applyHit(c, c.pn * c.nx + c.pt * tx, c.pn * c.ny + c.pt * ty);
     }
 
@@ -774,8 +793,12 @@ export function ToolsSection() {
   const floorRef = useRef<HTMLSpanElement | null>(null);
   const simRef = useRef<ToolPileSimulation | null>(null);
   const [reducedMotion, setReducedMotion] = useState(false);
+  const [muted, setMuted] = useState(() => soundEngine.isMuted());
+
+  useEffect(() => soundEngine.subscribe(setMuted), []);
 
   const handleReplayDrop = useCallback(() => {
+    soundEngine.unlock();
     if (simRef.current && !reducedMotion) {
       simRef.current.start();
     }
@@ -855,6 +878,8 @@ export function ToolsSection() {
       };
       sim.wake();
       sim.last = 0;
+      soundEngine.unlock();
+      soundEngine.playBlockGrab((block.x / Math.max(1, sim.W) - 0.5) * 1.2);
       try {
         el.setPointerCapture(e.pointerId);
       } catch {
@@ -970,14 +995,29 @@ export function ToolsSection() {
           </div>
 
           {!reducedMotion && (
-            <button
-              type="button"
-              onClick={handleReplayDrop}
-              className="inline-flex w-fit items-center gap-2 rounded-full border border-[#DC143C]/45 bg-[#1D060D] px-4 py-2 text-xs font-semibold text-white transition-colors hover:border-[#DC143C] hover:bg-[#DC143C] cursor-pointer whitespace-nowrap shrink-0"
-            >
-              <RotateCcw className="h-3.5 w-3.5" />
-              <span>Drop Tools Again</span>
-            </button>
+            <div className="flex items-center gap-2 shrink-0">
+              <button
+                type="button"
+                onClick={() => soundEngine.toggleMute()}
+                aria-label={muted ? 'Unmute block sound effects' : 'Mute block sound effects'}
+                title={muted ? 'Unmute sound' : 'Mute sound'}
+                className="inline-flex h-9 w-9 items-center justify-center rounded-full border border-[#DC143C]/45 bg-[#1D060D] text-neutral-200 transition-colors hover:border-[#DC143C] hover:text-white cursor-pointer shrink-0"
+              >
+                {muted ? (
+                  <VolumeX className="h-3.5 w-3.5 text-neutral-400" />
+                ) : (
+                  <Volume2 className="h-3.5 w-3.5 text-[#FF5C7C]" />
+                )}
+              </button>
+              <button
+                type="button"
+                onClick={handleReplayDrop}
+                className="inline-flex w-fit items-center gap-2 rounded-full border border-[#DC143C]/45 bg-[#1D060D] px-4 py-2 text-xs font-semibold text-white transition-colors hover:border-[#DC143C] hover:bg-[#DC143C] cursor-pointer whitespace-nowrap shrink-0"
+              >
+                <RotateCcw className="h-3.5 w-3.5" />
+                <span>Drop Tools Again</span>
+              </button>
+            </div>
           )}
         </div>
       </div>
