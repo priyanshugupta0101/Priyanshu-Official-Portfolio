@@ -1,15 +1,15 @@
-import previewDaymit from '../assets/images/preview_daymit_1798886024030.jpg';
-import previewCuteQrStamp from '../assets/images/preview_cute_qr_stamp_1798886023147.jpg';
-import previewCampusRelay from '../assets/images/preview_campus_relay_1798886024424.jpg';
-import previewEventQrCheckin from '../assets/images/preview_event_qr_checkin_1798886024468.jpg';
-import previewObjectDetector from '../assets/images/preview_object_detector_1798886026151.jpg';
-import previewStationeryCopy from '../assets/images/preview_stationery_copy_1798886026014.jpg';
-import previewItAdda from '../assets/images/preview_it_adda_1798886040066.jpg';
-import previewBookstore from '../assets/images/preview_bookstore_1798886040850.jpg';
+import previewDaymit from '../assets/images/live_daymit.png';
+import previewCuteQrStamp from '../assets/images/live_cute_qr_stamp.png';
+import previewCampusRelay from '../assets/images/live_campus_relay.png';
+import previewEventQrCheckin from '../assets/images/live_event_qr_checkin.png';
+import previewObjectDetector from '../assets/images/live_object_detector.png';
+import previewStationeryCopy from '../assets/images/live_stationery_copy.png';
+import previewItAdda from '../assets/images/live_it_adda.png';
+import previewBookstore from '../assets/images/live_bookstore.png';
 import previewMediaAgency from '../assets/images/preview_media_agency_1798886041052.jpg';
 import previewDeskbot from '../assets/images/preview_deskbot_1798886040970.jpg';
 import previewPowerGrid from '../assets/images/preview_power_grid_1798886040664.jpg';
-import previewWebDev from '../assets/images/preview_web_dev_1798886039768.jpg';
+import previewWebDev from '../assets/images/live_medical_clinic.png';
 
 export const ASSETS = {
   portrait: '/assets/aistudio/file_0000000036c89208a3763b708ea940e7_c623de2a.png',
@@ -89,21 +89,22 @@ export const PROJECTS: ProjectItem[] = [
     categoryLabel: 'Launched Platform',
     stackLabel: 'Web App · Modern UI · Daily Workflows',
     summary:
-      'A personal daily planning and routine platform designed for clean day-to-day focus, timeline tracking, and streak consistency — actively developed and recently launched.',
+      'A dark, minimal, GitHub-inspired daily task tracker for 2027 — complete tasks to darken your yearly consistency grid, track streaks and monthly progress, switch themes, and save privately in your browser.',
     highlights: [
-      'Clean dark-first timeline layout for organizing daily goals and tasks',
-      'Visual progress tracking and consistency streaks to maintain momentum',
-      'Designed for fast desktop and mobile check-ins throughout the day',
-      'Actively maintained with ongoing feature updates on GitHub',
+      'GitHub-style 2027 yearly consistency grid darkened as daily tasks complete',
+      'Live streak tracking, full days count, and monthly completion insights',
+      'Theme switcher with fast, private browser-local persistence',
+      'Actively maintained and deployed live on Vercel',
     ],
     workflow: [
-      'Map out daily blocks, goals, and key priorities',
-      'Track completion streaks across the day without clutter',
-      'Iterate continuously based on real user feedback',
+      'Add daily goals and tasks for any square on the yearly grid',
+      'Check off completed tasks to build visible streaks and momentum',
+      'Review monthly completion averages across the year',
     ],
     previewImage: previewDaymit,
-    githubUrl: PROFILE.githubUrl,
-    statusNote: 'Live link & source listed on GitHub',
+    liveUrl: 'https://daymit.vercel.app',
+    liveLabel: 'Visit daymit.vercel.app',
+    githubUrl: 'https://github.com/priyanshugupta0101/DayMit',
     featured: true,
     schematic: 'itadda',
   },
@@ -118,21 +119,22 @@ export const PROJECTS: ProjectItem[] = [
     categoryLabel: 'Open Platform',
     stackLabel: 'Web App · QR Styling · Exportable Graphics',
     summary:
-      'An open, playful QR stamp platform that lets anyone turn plain QR links into stylish, customized stamp badges ready for shops, creators, packaging, and sharing.',
+      'Turn any boring link into an adorable, scannable postage-stamp QR code — drop in a pic, pick chunky cute dots, add a caption & price tag, and download it in seconds.',
     highlights: [
-      'Open-access generator built for everyday creators, students, and small brands',
-      'Customize QR colors, rounded corners, icons, and decorative stamp frames',
-      'Instant preview and ready-to-share digital stamp outputs',
-      'Designed to make QR codes feel memorable instead of generic black squares',
+      'Open-access generator built for everyone — creators, students, and small shops',
+      'Drop or paste any photo inside a postage-stamp QR frame with custom dot sizes',
+      'Supports websites, social handles, and Wi-Fi notes with photo-safe error correction',
+      'Download crisp scannable stamp artwork immediately in seconds',
     ],
     workflow: [
-      'Enter any URL, payment link, or contact destination',
-      'Pick stamp shape, palette, icon badge, and styling',
-      'Export crisp scannable stamp artwork for print or digital use',
+      'Paste any link, social handle, or Wi-Fi note',
+      'Pick image art, chunky dot style, caption, and stamp price tag',
+      'Download and share the scannable postage-stamp QR code',
     ],
     previewImage: previewCuteQrStamp,
-    githubUrl: PROFILE.githubUrl,
-    statusNote: 'Live link & source listed on GitHub',
+    liveUrl: 'https://thecuteqrstamp.vercel.app',
+    liveLabel: 'Visit thecuteqrstamp.vercel.app',
+    githubUrl: 'https://github.com/priyanshugupta0101/The-Cute-Qr-Stamp-',
     featured: true,
     schematic: 'print',
   },
@@ -162,7 +164,7 @@ export const PROJECTS: ProjectItem[] = [
     previewImage: previewItAdda,
     liveUrl: 'https://itadda.vercel.app',
     liveLabel: 'Visit itadda.vercel.app',
-    githubUrl: PROFILE.githubUrl,
+    githubUrl: 'https://github.com/priyanshugupta0101/IT-ADDA',
     featured: true,
     schematic: 'itadda',
   },
@@ -191,8 +193,9 @@ export const PROJECTS: ProjectItem[] = [
       'Owner Prints & Sends Digital Receipt',
     ],
     previewImage: previewStationeryCopy,
-    githubUrl: PROFILE.githubUrl,
-    statusNote: 'Provided as a client shop service · details on GitHub',
+    liveUrl: 'https://stationaryprint.vercel.app',
+    liveLabel: 'Visit stationaryprint.vercel.app',
+    githubUrl: 'https://github.com/priyanshugupta0101/Stationary-Print-Kiosk',
     featured: true,
     schematic: 'print',
   },
@@ -207,21 +210,22 @@ export const PROJECTS: ProjectItem[] = [
     categoryLabel: 'Event Service',
     stackLabel: 'QR Scanning · Live Attendance · Entry Desk Web App',
     summary:
-      'An end-to-end event check-in service using unique QR passes to speed up attendee verification, eliminate paper lists, and keep organizers updated on live entry counts.',
+      'Two-panel QR event check-in & attendance platform built for E-Summit 2027 — featuring 4-digit PIN desk access, branded QR pass emails, live camera/image scanning, and real-time Google Sheets & Excel sync.',
     highlights: [
-      'Mobile-ready QR scanner flow for fast volunteer desk verification',
-      'Prevents duplicate check-ins with clear instant validation feedback',
-      'Live attendance tracking so event teams monitor turnout in real time',
-      'Offered as a turnkey service for college fests, workshops, and meetups',
+      'Dedicated Team Member and Super Admin panels protected by 4-digit PIN access',
+      'Branded QR pass emails and fast live camera or image pass scanning',
+      'Instant duplicate-entry prevention at registration desks',
+      'Real-time Google Sheets and Excel attendance sync',
     ],
     workflow: [
-      'Generate unique QR passes for registered attendees',
-      'Scan tickets smoothly at event entry desks',
-      'Track live check-in totals and prevent duplicate entry',
+      'Sign into the registration desk panel with a 4-digit PIN',
+      'Scan attendee QR passes via live camera or image upload',
+      'Sync verified attendance automatically to Google Sheets & Excel',
     ],
     previewImage: previewEventQrCheckin,
-    githubUrl: PROFILE.githubUrl,
-    statusNote: 'Available as an event service · link on GitHub',
+    liveUrl: 'https://eventcampusgate.vercel.app',
+    liveLabel: 'Visit eventcampusgate.vercel.app',
+    githubUrl: 'https://github.com/priyanshugupta0101/Event-Campus-Gate',
     featured: true,
     schematic: 'print',
   },
@@ -258,56 +262,58 @@ export const PROJECTS: ProjectItem[] = [
     id: 'campus-relay',
     index: '07',
     title: 'Campus Relay',
-    subtitle: 'Fast Campus Announcements & Update Relay',
+    subtitle: 'Campus Peer-to-Peer Student Exchange',
     category: 'web',
-    kind: 'project',
-    kindLabel: 'Project',
-    categoryLabel: 'Web Project',
-    stackLabel: 'Web App · Real-Time Feeds · Campus Coordination',
+    kind: 'platform',
+    kindLabel: 'Platform',
+    categoryLabel: 'Student Platform',
+    stackLabel: 'Marketplace Web App · Chats · Campus Listings',
     summary:
-      'A streamlined campus relay system built to broadcast important college updates, schedules, and notices cleanly without getting buried inside noisy chat threads.',
+      'CampusRelay connects students looking to pass along well-kept textbooks, electronics, stationery, apparel, bicycles, and everyday essentials directly within campus.',
     highlights: [
-      'Structured announcement cards for urgent notices, events, and deadlines',
-      'Fast mobile-first layout built for quick student scanning',
-      'Helps teams and student groups relay updates consistently',
-      'Source repository maintained on GitHub',
+      'Browse and sell pre-owned textbooks, gear, apparel, and dorm essentials',
+      'Category filters, saved items, and sold-item toggle for clean browsing',
+      'Built-in student chat and account flows for direct campus handoffs',
+      'Deployed live on Vercel for college communities',
     ],
     workflow: [
-      'Post structured campus update with priority level',
-      'Surface active notices in a clean chronological relay feed',
-      'Keep students synced without repetitive message forwards',
+      'List pre-owned textbooks, electronics, or everyday campus gear',
+      'Browse verified student listings by category or search',
+      'Connect via built-in chat to complete campus handoff',
     ],
     previewImage: previewCampusRelay,
-    githubUrl: PROFILE.githubUrl,
-    statusNote: 'Live link & source listed on GitHub',
+    liveUrl: 'https://campussrelay.vercel.app/',
+    liveLabel: 'Visit campussrelay.vercel.app',
+    githubUrl: 'https://github.com/priyanshugupta0101/campusrelay',
     schematic: 'itadda',
   },
   {
     id: 'object-detector',
     index: '08',
-    title: 'Object Detector',
-    subtitle: 'Real-Time Computer Vision Detection Build',
+    title: 'BoxSight Object Detector',
+    subtitle: 'Live Camera Object & Face Detector',
     category: 'hardware',
     kind: 'project',
     kindLabel: 'Project',
     categoryLabel: 'AI / Vision Project',
-    stackLabel: 'Computer Vision · Python / Web · Live Bounding Boxes',
+    stackLabel: 'Web Camera · Computer Vision · Real-Time Detection',
     summary:
-      'A real-time object detection build that identifies and outlines everyday objects through live camera feeds with clear bounding boxes and confidence labels.',
+      'A browser-based real-time camera object and face detector (BoxSight) that opens directly from any device webcam to identify and outline objects live.',
     highlights: [
-      'Detects multiple everyday items simultaneously with labeled boxes',
-      'Built for low-latency visual feedback on live video streams',
-      'Explores practical AI/CV integration beyond static scripts',
-      'Repository and demo notes available on GitHub',
+      'Runs straight in the browser with one-tap live camera access',
+      'Real-time object and face detection overlays with clean UI',
+      'Lightweight, zero-install deployment hosted on GitHub Pages',
+      'Full source repository publicly available on GitHub',
     ],
     workflow: [
-      'Capture live camera frames and preprocess inputs',
-      'Run object detection model for class & box predictions',
-      'Overlay clean bounding boxes and confidence readouts live',
+      'Grant browser webcam access from the live interface',
+      'Run detection pass across incoming live video frames',
+      'Highlight detected objects and faces immediately on screen',
     ],
     previewImage: previewObjectDetector,
-    githubUrl: PROFILE.githubUrl,
-    statusNote: 'Source code & notes listed on GitHub',
+    liveUrl: 'https://priyanshugupta0101.github.io/Object-Detector/',
+    liveLabel: 'Visit BoxSight Live',
+    githubUrl: 'https://github.com/priyanshugupta0101/Object-Detector',
     schematic: 'grid',
   },
   {
@@ -419,8 +425,10 @@ export const PROJECTS: ProjectItem[] = [
       'Launch, polish with client feedback, and support updates',
     ],
     previewImage: previewWebDev,
-    githubUrl: PROFILE.githubUrl,
-    statusNote: 'Private client sites available on request',
+    liveUrl: 'https://medical-clinic.guptapriyanshu0101.workers.dev/',
+    liveLabel: 'View Aayush Clinic Showcase',
+    githubUrl: 'https://github.com/priyanshugupta0101/Medical-Clinic',
+    statusNote: 'Showcasing live client build (Aayush Clinic)',
     schematic: 'ecommerce',
   },
 ];

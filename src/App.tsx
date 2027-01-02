@@ -1390,38 +1390,35 @@ export default function App() {
               </p>
             </div>
 
-            <div className="flex flex-col items-start gap-4 sm:items-end">
-              <SocialLinksBar variant="icons" />
-              <div className="flex flex-wrap items-center gap-6 text-xs text-neutral-400">
-                <button
-                  type="button"
-                  onClick={handleReplayIntro}
-                  className="transition-colors hover:text-[#DC143C] cursor-pointer"
-                >
-                  Replay intro
-                </button>
-                <button
-                  type="button"
-                  onClick={openProjectsPage}
-                  className="transition-colors hover:text-white cursor-pointer"
-                >
-                  All projects
-                </button>
-                <a
-                  href={ASSETS.resumePdf}
-                  target="_blank"
-                  rel="noreferrer"
-                  className="transition-colors hover:text-white"
-                >
-                  Resume PDF
-                </a>
-                <a
-                  href="#hero"
-                  className="transition-colors hover:text-white"
-                >
-                  Back to top
-                </a>
-              </div>
+            <div className="flex flex-wrap items-center gap-6 text-xs text-neutral-400">
+              <button
+                type="button"
+                onClick={handleReplayIntro}
+                className="transition-colors hover:text-[#DC143C] cursor-pointer"
+              >
+                Replay intro
+              </button>
+              <button
+                type="button"
+                onClick={openProjectsPage}
+                className="transition-colors hover:text-white cursor-pointer"
+              >
+                All projects
+              </button>
+              <a
+                href={ASSETS.resumePdf}
+                target="_blank"
+                rel="noreferrer"
+                className="transition-colors hover:text-white"
+              >
+                Resume PDF
+              </a>
+              <a
+                href="#hero"
+                className="transition-colors hover:text-white"
+              >
+                Back to top
+              </a>
             </div>
           </div>
 

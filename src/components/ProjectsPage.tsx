@@ -1,7 +1,6 @@
 import { useEffect } from 'react';
 import { ArrowLeft, ArrowUpRight, ExternalLink, FileText, Github } from 'lucide-react';
 import { PROFILE, PROJECTS, type ProjectItem } from '../data/portfolio';
-import { SocialLinksBar } from './SocialLinksBar';
 
 interface ProjectsPageProps {
   onBackHome: () => void;
@@ -203,7 +202,7 @@ export function ProjectsPage({
         </div>
       </main>
 
-      {/* Footer Strip with Social Icons */}
+      {/* Footer Strip */}
       <footer className="border-t border-white/[0.08] bg-[#050506]">
         <div className="mx-auto flex max-w-[1320px] flex-col items-start justify-between gap-6 px-5 py-10 sm:flex-row sm:items-center sm:px-8 lg:px-12">
           <div>
@@ -211,10 +210,17 @@ export function ProjectsPage({
               {PROFILE.fullName}
             </p>
             <p className="mt-1 text-xs text-neutral-400">
-              Reach out directly on WhatsApp, Email, Phone, GitHub, or LinkedIn.
+              IT Engineering Student · Digital Services Agency Founder · {PROFILE.location}
             </p>
           </div>
-          <SocialLinksBar variant="icons" />
+          <button
+            type="button"
+            onClick={onBackHome}
+            className="inline-flex items-center gap-2 rounded-full border border-white/15 bg-[#0D0D12] px-4 py-2 text-xs font-semibold text-neutral-100 transition-colors hover:border-[#DC143C]/70 hover:text-white cursor-pointer whitespace-nowrap"
+          >
+            <ArrowLeft className="h-3.5 w-3.5 text-[#DC143C]" />
+            <span>Back to Home</span>
+          </button>
         </div>
       </footer>
     </div>
