@@ -417,7 +417,7 @@
     #ff758f 100%
   );
   background-size: 100% 200%;
-  animation: liquid-sheen 2.8s linear infinite;
+  animation: liquid-sheen 5.4s linear infinite;
   will-change: transform;
 }
 
@@ -431,7 +431,7 @@
     #ff758f 100%
   );
   background-size: 200% 100%;
-  animation: liquid-sheen-x 2.6s linear infinite;
+  animation: liquid-sheen-x 5.2s linear infinite;
   will-change: transform;
 }
 

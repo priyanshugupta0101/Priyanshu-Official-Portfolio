@@ -1,3 +1,16 @@
+import previewDaymit from '../assets/images/preview_daymit_1798886024030.jpg';
+import previewCuteQrStamp from '../assets/images/preview_cute_qr_stamp_1798886023147.jpg';
+import previewCampusRelay from '../assets/images/preview_campus_relay_1798886024424.jpg';
+import previewEventQrCheckin from '../assets/images/preview_event_qr_checkin_1798886024468.jpg';
+import previewObjectDetector from '../assets/images/preview_object_detector_1798886026151.jpg';
+import previewStationeryCopy from '../assets/images/preview_stationery_copy_1798886026014.jpg';
+import previewItAdda from '../assets/images/preview_it_adda_1798886040066.jpg';
+import previewBookstore from '../assets/images/preview_bookstore_1798886040850.jpg';
+import previewMediaAgency from '../assets/images/preview_media_agency_1798886041052.jpg';
+import previewDeskbot from '../assets/images/preview_deskbot_1798886040970.jpg';
+import previewPowerGrid from '../assets/images/preview_power_grid_1798886040664.jpg';
+import previewWebDev from '../assets/images/preview_web_dev_1798886039768.jpg';
+
 export const ASSETS = {
   portrait: '/assets/aistudio/file_0000000036c89208a3763b708ea940e7_c623de2a.png',
   resumePdf: '/assets/aistudio/Priyanshu_Ishwarchand_Gupta_Resume_100c43bc.pdf',
@@ -28,15 +41,16 @@ export const KEY_METRICS = [
   },
   {
     value: '25+ Students',
-    label: 'Books Sold via Exam Book Store',
+    label: 'Books Sold via Priyanshu Bookstore',
   },
   {
-    value: '6 Builds',
-    label: 'Web, Commerce & Hardware Projects',
+    value: '12 Items',
+    label: 'Platforms, Projects & Client Services',
   },
 ] as const;
 
 export type ProjectCategory = 'all' | 'web' | 'hardware';
+export type ProjectKind = 'platform' | 'project' | 'service' | 'client-service';
 
 export interface ProjectItem {
   id: string;
@@ -44,26 +58,91 @@ export interface ProjectItem {
   title: string;
   subtitle: string;
   category: Exclude<ProjectCategory, 'all'>;
+  kind: ProjectKind;
+  kindLabel: 'Platform' | 'Project' | 'Service' | 'Client Service';
   categoryLabel: string;
   stackLabel: string;
   summary: string;
   highlights: string[];
   workflow: string[];
+  previewImage: string;
   liveUrl?: string;
   liveLabel?: string;
+  githubUrl?: string;
   availabilityNote?: string;
   featured?: boolean;
+  statusNote?: string;
   schematic: 'itadda' | 'print' | 'books' | 'deskbot' | 'ecommerce' | 'grid';
 }
 
 export const PROJECTS: ProjectItem[] = [
   {
-    id: 'it-adda',
+    id: 'daymit',
     index: '01',
+    title: 'Daymit',
+    subtitle: 'Daily Productivity & Routine Platform',
+    category: 'web',
+    kind: 'platform',
+    kindLabel: 'Platform',
+    categoryLabel: 'Launched Platform',
+    stackLabel: 'Web App · Modern UI · Daily Workflows',
+    summary:
+      'A personal daily planning and routine platform designed for clean day-to-day focus, timeline tracking, and streak consistency — actively developed and recently launched.',
+    highlights: [
+      'Clean dark-first timeline layout for organizing daily goals and tasks',
+      'Visual progress tracking and consistency streaks to maintain momentum',
+      'Designed for fast desktop and mobile check-ins throughout the day',
+      'Actively maintained with ongoing feature updates on GitHub',
+    ],
+    workflow: [
+      'Map out daily blocks, goals, and key priorities',
+      'Track completion streaks across the day without clutter',
+      'Iterate continuously based on real user feedback',
+    ],
+    previewImage: previewDaymit,
+    githubUrl: PROFILE.githubUrl,
+    statusNote: 'Live link & source listed on GitHub',
+    featured: true,
+    schematic: 'itadda',
+  },
+  {
+    id: 'cute-qr-stamp',
+    index: '02',
+    title: 'Cute QR Stamp',
+    subtitle: 'Custom Styled QR Stamp Maker for Everyone',
+    category: 'web',
+    kind: 'platform',
+    kindLabel: 'Platform',
+    categoryLabel: 'Open Platform',
+    stackLabel: 'Web App · QR Styling · Exportable Graphics',
+    summary:
+      'An open, playful QR stamp platform that lets anyone turn plain QR links into stylish, customized stamp badges ready for shops, creators, packaging, and sharing.',
+    highlights: [
+      'Open-access generator built for everyday creators, students, and small brands',
+      'Customize QR colors, rounded corners, icons, and decorative stamp frames',
+      'Instant preview and ready-to-share digital stamp outputs',
+      'Designed to make QR codes feel memorable instead of generic black squares',
+    ],
+    workflow: [
+      'Enter any URL, payment link, or contact destination',
+      'Pick stamp shape, palette, icon badge, and styling',
+      'Export crisp scannable stamp artwork for print or digital use',
+    ],
+    previewImage: previewCuteQrStamp,
+    githubUrl: PROFILE.githubUrl,
+    statusNote: 'Live link & source listed on GitHub',
+    featured: true,
+    schematic: 'print',
+  },
+  {
+    id: 'it-adda',
+    index: '03',
     title: 'IT-ADDA (NexusIT)',
     subtitle: 'Student Community & Academic Resource Hub',
     category: 'web',
-    categoryLabel: 'Web Platform',
+    kind: 'platform',
+    kindLabel: 'Platform',
+    categoryLabel: 'Student Platform',
     stackLabel: 'Web Technologies · Vercel · Community Systems',
     summary:
       'A class-focused collaboration hub built for first-year IT Engineering students, bringing together student profiles, interactive ID cards, a batch directory, note exchange, campus notices, polls, and a likes-based leaderboard.',
@@ -78,46 +157,169 @@ export const PROJECTS: ProjectItem[] = [
       'Structure profiles, resource feeds, polls, and leaderboard flows',
       'Build responsive web interface and deploy continuously on Vercel',
     ],
+    previewImage: previewItAdda,
     liveUrl: 'https://itadda.vercel.app',
     liveLabel: 'Visit itadda.vercel.app',
+    githubUrl: PROFILE.githubUrl,
     featured: true,
     schematic: 'itadda',
   },
   {
-    id: 'stationery-print',
-    index: '02',
-    title: 'Stationery Print Kiosk',
-    subtitle: 'QR-Based Smart Print Platform for Stores',
+    id: 'stationery-copy',
+    index: '04',
+    title: 'Stationery Copy',
+    subtitle: 'QR-Based Smart Print Queue for Client Shops',
     category: 'web',
-    categoryLabel: 'Product Workflow',
+    kind: 'client-service',
+    kindLabel: 'Client Service',
+    categoryLabel: 'Client Print Workflow',
     stackLabel: 'QR Workflow · Web App · OTP Print Queue',
     summary:
-      'A smart print-kiosk workflow designed for stationery and printing stores to replace manual pen-drive and chat transfers with a connected customer and owner queue.',
+      'A smart print-kiosk platform and service provided to stationery and copy-shop clients to replace manual pen-drive and chat transfers with a connected customer and owner queue.',
     highlights: [
-      'Customers scan the store QR code and upload documents from their phone',
-      'Configurable print-setting selection generates a unique 4-digit OTP',
-      'Store owner enters the OTP on the terminal to release printing immediately',
-      'Customer receives a digital receipt displaying the store payment QR',
+      'Customers scan the store QR code and upload documents directly from their phone',
+      'Configurable print settings generate a unique 4-digit OTP for each order',
+      'Shop owner enters the OTP on the terminal to release printing immediately',
+      'Digital receipt displays store payment QR for faster counter checkout',
     ],
     workflow: [
-      'Scan Store QR',
-      'Upload File & Choose Settings',
+      'Scan Shop QR',
+      'Upload File & Choose Print Settings',
       'Issue 4-Digit OTP',
-      'Owner Terminal Prints & Sends Receipt',
+      'Owner Prints & Sends Digital Receipt',
     ],
-    availabilityNote: 'Listed on resume as stationeryprint.vercel.app (deployment offline)',
+    previewImage: previewStationeryCopy,
+    githubUrl: PROFILE.githubUrl,
+    statusNote: 'Provided as a client shop service · details on GitHub',
+    featured: true,
     schematic: 'print',
   },
   {
-    id: 'exam-book-store',
-    index: '03',
-    title: 'Exam Book Store',
-    subtitle: 'Used Books Online Store for MHT-CET, JEE & Boards',
+    id: 'event-qr-checkin',
+    index: '05',
+    title: 'Event QR Check-in System',
+    subtitle: 'Fast Digital Pass Scanning & Entry Service',
     category: 'web',
-    categoryLabel: 'E-Commerce',
+    kind: 'service',
+    kindLabel: 'Service',
+    categoryLabel: 'Event Service',
+    stackLabel: 'QR Scanning · Live Attendance · Entry Desk Web App',
+    summary:
+      'An end-to-end event check-in service using unique QR passes to speed up attendee verification, eliminate paper lists, and keep organizers updated on live entry counts.',
+    highlights: [
+      'Mobile-ready QR scanner flow for fast volunteer desk verification',
+      'Prevents duplicate check-ins with clear instant validation feedback',
+      'Live attendance tracking so event teams monitor turnout in real time',
+      'Offered as a turnkey service for college fests, workshops, and meetups',
+    ],
+    workflow: [
+      'Generate unique QR passes for registered attendees',
+      'Scan tickets smoothly at event entry desks',
+      'Track live check-in totals and prevent duplicate entry',
+    ],
+    previewImage: previewEventQrCheckin,
+    githubUrl: PROFILE.githubUrl,
+    statusNote: 'Available as an event service · link on GitHub',
+    featured: true,
+    schematic: 'print',
+  },
+  {
+    id: 'deskbot-arch',
+    index: '06',
+    title: 'Deskbot / Arch',
+    subtitle: 'ESP32 Desktop Companion Robot',
+    category: 'hardware',
+    kind: 'project',
+    kindLabel: 'Project',
+    categoryLabel: 'Embedded Hardware',
+    stackLabel: 'ESP32 · Arduino IDE · OLED Display · Touch & Buzzer',
+    summary:
+      'A compact desktop companion robot built around the ESP32 microcontroller, combining an expressive OLED display, capacitive touch interaction, and piezo buzzer feedback with planned web control.',
+    highlights: [
+      'Compact desktop enclosure powered by ESP32 microcontroller architecture',
+      'Expressive OLED screen module for animated states and glance feedback',
+      'Integrated touch interaction and audio buzzer alerts',
+      'Designed with a future web-based control path',
+    ],
+    workflow: [
+      'Wire ESP32 controller, OLED screen, touch sensor, and buzzer',
+      'Program interaction states and display feedback in Arduino IDE',
+      'Design modular desktop form factor with future web control',
+    ],
+    previewImage: previewDeskbot,
+    githubUrl: PROFILE.githubUrl,
+    statusNote: 'Hardware prototype · documentation on GitHub',
+    featured: true,
+    schematic: 'deskbot',
+  },
+  {
+    id: 'campus-relay',
+    index: '07',
+    title: 'Campus Relay',
+    subtitle: 'Fast Campus Announcements & Update Relay',
+    category: 'web',
+    kind: 'project',
+    kindLabel: 'Project',
+    categoryLabel: 'Web Project',
+    stackLabel: 'Web App · Real-Time Feeds · Campus Coordination',
+    summary:
+      'A streamlined campus relay system built to broadcast important college updates, schedules, and notices cleanly without getting buried inside noisy chat threads.',
+    highlights: [
+      'Structured announcement cards for urgent notices, events, and deadlines',
+      'Fast mobile-first layout built for quick student scanning',
+      'Helps teams and student groups relay updates consistently',
+      'Source repository maintained on GitHub',
+    ],
+    workflow: [
+      'Post structured campus update with priority level',
+      'Surface active notices in a clean chronological relay feed',
+      'Keep students synced without repetitive message forwards',
+    ],
+    previewImage: previewCampusRelay,
+    githubUrl: PROFILE.githubUrl,
+    statusNote: 'Live link & source listed on GitHub',
+    schematic: 'itadda',
+  },
+  {
+    id: 'object-detector',
+    index: '08',
+    title: 'Object Detector',
+    subtitle: 'Real-Time Computer Vision Detection Build',
+    category: 'hardware',
+    kind: 'project',
+    kindLabel: 'Project',
+    categoryLabel: 'AI / Vision Project',
+    stackLabel: 'Computer Vision · Python / Web · Live Bounding Boxes',
+    summary:
+      'A real-time object detection build that identifies and outlines everyday objects through live camera feeds with clear bounding boxes and confidence labels.',
+    highlights: [
+      'Detects multiple everyday items simultaneously with labeled boxes',
+      'Built for low-latency visual feedback on live video streams',
+      'Explores practical AI/CV integration beyond static scripts',
+      'Repository and demo notes available on GitHub',
+    ],
+    workflow: [
+      'Capture live camera frames and preprocess inputs',
+      'Run object detection model for class & box predictions',
+      'Overlay clean bounding boxes and confidence readouts live',
+    ],
+    previewImage: previewObjectDetector,
+    githubUrl: PROFILE.githubUrl,
+    statusNote: 'Source code & notes listed on GitHub',
+    schematic: 'grid',
+  },
+  {
+    id: 'priyanshu-bookstore',
+    index: '09',
+    title: 'Priyanshu Bookstore',
+    subtitle: 'Online Store for MHT-CET, JEE & Board Books',
+    category: 'web',
+    kind: 'platform',
+    kindLabel: 'Platform',
+    categoryLabel: 'E-Commerce Platform',
     stackLabel: 'E-Commerce Web App · Vercel · Local Distribution',
     summary:
-      'After completing competitive exams, turned a personal stack of study material into a full online bookstore covering Physics, Chemistry, Mathematics, modules, and PYQs for MHT-CET, JEE, and Class 11–12 Boards.',
+      'Turned a personal collection of competitive exam study material into a full online bookstore covering Physics, Chemistry, Mathematics, modules, and PYQs for MHT-CET, JEE, and Class 11–12 Boards.',
     highlights: [
       'Structured listings for Physics, Chemistry, Math modules, and past-year papers',
       'Shared directly across student class groups for frictionless discovery',
@@ -129,83 +331,100 @@ export const PROJECTS: ProjectItem[] = [
       'Launch clean browse-and-order storefront on Vercel',
       'Distribute through student groups and fulfill 25+ orders',
     ],
+    previewImage: previewBookstore,
     liveUrl: 'https://exambookstore.vercel.app',
     liveLabel: 'Visit exambookstore.vercel.app',
+    githubUrl: PROFILE.githubUrl,
     schematic: 'books',
   },
   {
-    id: 'deskbot-arch',
-    index: '04',
-    title: 'Deskbot / Arch',
-    subtitle: 'ESP32 Desktop Robot Concept',
-    category: 'hardware',
-    categoryLabel: 'Embedded Hardware',
-    stackLabel: 'ESP32 · Arduino IDE · OLED Display · Touch & Buzzer',
-    summary:
-      'A compact desktop companion robot concept built around the ESP32 microcontroller, combining an expressive OLED display, capacitive touch interaction, and piezo buzzer feedback with planned web control.',
-    highlights: [
-      'Compact desktop enclosure powered by ESP32 microcontroller architecture',
-      'Expressive OLED screen module for animated states and quick glance feedback',
-      'Integrated touch interaction and audio buzzer alerts',
-      'Planned web-based control interface for future connected iterations',
-    ],
-    workflow: [
-      'Wire ESP32 controller, OLED screen, touch sensor, and buzzer',
-      'Program interaction states and display feedback in Arduino IDE',
-      'Design modular desktop form factor with future web control path',
-    ],
-    availabilityNote: 'Hardware prototype concept documented in project drive folder',
-    schematic: 'deskbot',
-  },
-  {
-    id: 'ecommerce-stores',
-    index: '05',
-    title: 'Local Business Storefronts',
-    subtitle: 'Client Websites & AR / QR Digital Menus',
+    id: 'media-agency',
+    index: '10',
+    title: 'Media Agency',
+    subtitle: 'Brand Creatives, Reels & Social Growth Service',
     category: 'web',
-    categoryLabel: 'Client Work',
-    stackLabel: 'Web Development · E-Commerce · AR & QR Menus',
+    kind: 'service',
+    kindLabel: 'Service',
+    categoryLabel: 'Creative Service',
+    stackLabel: 'Canva · Social Media Creatives · Client Delivery',
     summary:
-      'Custom e-commerce storefronts and hospitality digital solutions delivered through the digital-services agency, helping local businesses establish online catalogs and restaurants adopt QR/AR self-service.',
+      'A creative media service helping local businesses and startups stand out with sharp Instagram posters, promotional campaigns, storefront creatives, and brand visuals.',
     highlights: [
-      'Product-focused online storefronts tailored for small and local businesses',
-      'AR-based virtual menus and QR-code menu systems for cafes and restaurants',
-      'Table-booking and table-wise self-service kiosk solutions',
-      'Paired with Instagram posters and promotional graphics created in Canva',
+      'Currently serving 10 active clients across media and digital workflows',
+      'Designs promotional posters, reel graphics, and e-commerce visuals',
+      'Direct client communication and quick turnaround delivery',
+      'Paired smoothly with business websites and menu solutions',
     ],
     workflow: [
-      'Gather business catalog, brand visuals, and ordering requirements',
-      'Design storefront or QR/AR menu experience with mobile-first clarity',
-      'Deliver, refine with client feedback, and support ongoing creatives',
+      'Understand brand tone, audience, and campaign goal',
+      'Design cohesive social and promotional creative sets',
+      'Deliver final ready-to-post assets with fast iteration',
     ],
-    availabilityNote: 'Private client links omitted as storefronts are built for business use',
+    previewImage: previewMediaAgency,
+    githubUrl: PROFILE.githubUrl,
+    statusNote: 'Active agency service serving 10 clients',
     schematic: 'ecommerce',
   },
   {
     id: 'power-grid-sim',
-    index: '06',
-    title: '1D Power Grid Simulation',
+    index: '11',
+    title: '220 kV Power Grid Protection',
     subtitle: 'MATLAB Simulink & Repeat Vision — IIT Bombay',
     category: 'hardware',
-    categoryLabel: 'Simulation',
+    kind: 'project',
+    kindLabel: 'Project',
+    categoryLabel: 'Simulation Project',
     stackLabel: 'MATLAB Simulink · Repeat Vision · 220 kV Protection',
     summary:
-      'A one-dimensional power-grid simulation built with MATLAB Simulink and the Repeat Vision platform provided by IIT Bombay, exploring system behavior and operating interactions across grid components.',
+      'A one-dimensional power-grid protection simulation built with MATLAB Simulink and IIT Bombay’s Repeat Vision platform, finishing 7th (Top 10) at the Atomic Hackathon Grand Finale.',
     highlights: [
       'Models a simplified 1D power-system setup in MATLAB Simulink',
       'Visualizes component behavior and operating conditions via Repeat Vision',
-      'Connected directly to the Atomic Hackathon nuclear energy and smart-grid theme',
-      'Informed fault-isolation logic for a 220 kV transmission-line protection concept',
+      'Detects faults on a 220 kV line without tripping neighboring lines',
+      'Secured 7th Place (Top 10) at the IIT Bombay Grand Finale',
     ],
     workflow: [
       'Configure transmission line and busbar parameters in Simulink',
-      'Run operating-condition scenarios across Repeat Vision visualization',
-      'Verify directional fault response without tripping neighboring lines',
+      'Run operating-condition scenarios across Repeat Vision',
+      'Verify directional fault isolation response cleanly',
     ],
-    availabilityNote: 'Built on Repeat Vision platform provided by IIT Bombay',
+    previewImage: previewPowerGrid,
+    githubUrl: PROFILE.githubUrl,
+    statusNote: 'Built on Repeat Vision platform provided by IIT Bombay',
     schematic: 'grid',
   },
+  {
+    id: 'web-development-services',
+    index: '12',
+    title: 'Web Development Services',
+    subtitle: 'Custom Websites, E-Commerce & AR/QR Menus',
+    category: 'web',
+    kind: 'service',
+    kindLabel: 'Service',
+    categoryLabel: 'Web Service',
+    stackLabel: 'Web Development · E-Commerce · AR & QR Menus',
+    summary:
+      'End-to-end web development services delivered for local businesses, cafes, and restaurants — spanning custom storefronts, responsive websites, table-booking flows, and AR/QR digital menus.',
+    highlights: [
+      'Product-focused online storefronts built for real small businesses',
+      'AR-based virtual menus and QR-code menu systems for hospitality',
+      'Table-booking and self-service ordering experiences',
+      'End-to-end delivery from layout planning through live launch',
+    ],
+    workflow: [
+      'Gather business catalog, brand visuals, and ordering needs',
+      'Design responsive storefront or QR/AR menu experience',
+      'Launch, polish with client feedback, and support updates',
+    ],
+    previewImage: previewWebDev,
+    githubUrl: PROFILE.githubUrl,
+    statusNote: 'Private client sites available on request',
+    schematic: 'ecommerce',
+  },
 ];
+
+// Featured 6 entries released from the Black Hole spiral vault (3 left, 3 right)
+export const VAULT_PROJECTS: ProjectItem[] = PROJECTS.filter((p) => p.featured).slice(0, 6);
 
 export interface ExperienceRole {
   title: string;
@@ -233,7 +452,7 @@ export const EXPERIENCE = {
     },
     {
       title: 'Product Development',
-      scope: 'Stationery Print',
+      scope: 'Stationery Copy',
       description:
         'Built a QR-based print kiosk workflow simplifying customer document submission, print-setting selection, and print-job handling across a connected customer and owner interface.',
     },

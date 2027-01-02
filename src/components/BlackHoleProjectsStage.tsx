@@ -1,11 +1,20 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
-import { ArrowUpRight, RotateCcw, Volume2, VolumeX } from 'lucide-react';
-import { PROJECTS, type ProjectItem } from '../data/portfolio';
+import { ArrowDown, ArrowUpRight, RotateCcw, Volume2, VolumeX } from 'lucide-react';
+import { VAULT_PROJECTS, type ProjectItem } from '../data/portfolio';
 import { soundEngine } from '../utils/soundFx';
 
 interface BlackHoleProjectsStageProps {
   onSelectProject: (project: ProjectItem) => void;
+  onViewAllProjects?: () => void;
+  allProjectsOpen?: boolean;
 }
+
+const KIND_BADGE_CLASS: Record<ProjectItem['kind'], string> = {
+  platform: 'border-[#DC143C]/60 bg-[#DC143C]/18 text-[#ff8fa3]',
+  project: 'border-white/20 bg-white/[0.06] text-neutral-200',
+  service: 'border-amber-400/45 bg-amber-500/12 text-amber-200',
+  'client-service': 'border-rose-400/50 bg-rose-500/14 text-rose-200',
+};
 
 // =============================================================================
 // 1) SEQUENCE TIMING — Spiral Open -> Cards Spiral Out to 2 Columns -> Vanish
@@ -16,8 +25,8 @@ const CARD_STAGGER = 0.16;
 const CARD_SPIRAL_DUR = 0.44;
 const CARD_LAND_DUR = 0.56;
 const CARD_TOTAL_DUR = CARD_SPIRAL_DUR + CARD_LAND_DUR; // ~1.0s per card
-const LAST_CARD_LAND = CARD_START + (PROJECTS.length - 1) * CARD_STAGGER + CARD_TOTAL_DUR; // ~2.42s
-const BH_HOLD_END = CARD_START + (PROJECTS.length - 1) * CARD_STAGGER + CARD_SPIRAL_DUR + 0.35; // ~2.21s
+const LAST_CARD_LAND = CARD_START + (VAULT_PROJECTS.length - 1) * CARD_STAGGER + CARD_TOTAL_DUR; // ~2.42s
+const BH_HOLD_END = CARD_START + (VAULT_PROJECTS.length - 1) * CARD_STAGGER + CARD_SPIRAL_DUR + 0.35; // ~2.21s
 const BH_COLLAPSE_END = BH_HOLD_END + 0.85; // ~3.06s
 
 function clamp01(v: number) {
@@ -478,12 +487,16 @@ function drawEmbers(ctx: CanvasRenderingContext2D, embers: Ember[]) {
 // =============================================================================
 // 3) COMPONENT: SPIRAL BLACK HOLE -> TWO VERTICAL COLUMNS (LEFT 3 & RIGHT 3)
 // =============================================================================
-export function BlackHoleProjectsStage({ onSelectProject }: BlackHoleProjectsStageProps) {
+export function BlackHoleProjectsStage({
+  onSelectProject,
+  onViewAllProjects,
+  allProjectsOpen = false,
+}: BlackHoleProjectsStageProps) {
   const stageRef = useRef<HTMLDivElement | null>(null);
   const canvasRef = useRef<HTMLCanvasElement | null>(null);
   const cardRefs = useRef<Array<HTMLButtonElement | null>>([]);
-  const releasedFlagsRef = useRef<boolean[]>(PROJECTS.map(() => false));
-  const landedFlagsRef = useRef<boolean[]>(PROJECTS.map(() => false));
+  const releasedFlagsRef = useRef<boolean[]>(VAULT_PROJECTS.map(() => false));
+  const landedFlagsRef = useRef<boolean[]>(VAULT_PROJECTS.map(() => false));
   const bhOpenedSoundRef = useRef(false);
   const bhClosedSoundRef = useRef(false);
   const seqTimeRef = useRef(-1);
@@ -543,8 +556,8 @@ export function BlackHoleProjectsStage({ onSelectProject }: BlackHoleProjectsSta
     seqPlayingRef.current = true;
     pulseRef.current = 0;
     embersRef.current = [];
-    releasedFlagsRef.current = PROJECTS.map(() => false);
-    landedFlagsRef.current = PROJECTS.map(() => false);
+    releasedFlagsRef.current = VAULT_PROJECTS.map(() => false);
+    landedFlagsRef.current = VAULT_PROJECTS.map(() => false);
     bhOpenedSoundRef.current = true;
     bhClosedSoundRef.current = false;
     resetCardsHidden();
@@ -601,7 +614,7 @@ export function BlackHoleProjectsStage({ onSelectProject }: BlackHoleProjectsSta
       const centerY = hostRect.top + hostRect.height * 0.5;
       const spiralR = Math.min(hostRect.width * 0.16, 105);
 
-      for (let i = 0; i < PROJECTS.length; i++) {
+      for (let i = 0; i < VAULT_PROJECTS.length; i++) {
         const el = cardRefs.current[i];
         if (!el) continue;
 
@@ -655,7 +668,7 @@ export function BlackHoleProjectsStage({ onSelectProject }: BlackHoleProjectsSta
         void centerX;
         void centerY;
 
-        const startAngle = (i / PROJECTS.length) * Math.PI * 2;
+        const startAngle = (i / VAULT_PROJECTS.length) * Math.PI * 2;
         const endAngle = startAngle + Math.PI * 1.65;
 
         if (localT <= CARD_SPIRAL_DUR) {
@@ -704,8 +717,8 @@ export function BlackHoleProjectsStage({ onSelectProject }: BlackHoleProjectsSta
           seqPlayingRef.current = true;
           pulseRef.current = 0;
           embersRef.current = [];
-          releasedFlagsRef.current = PROJECTS.map(() => false);
-          landedFlagsRef.current = PROJECTS.map(() => false);
+          releasedFlagsRef.current = VAULT_PROJECTS.map(() => false);
+          landedFlagsRef.current = VAULT_PROJECTS.map(() => false);
           bhOpenedSoundRef.current = false;
           bhClosedSoundRef.current = false;
         }
@@ -791,9 +804,9 @@ export function BlackHoleProjectsStage({ onSelectProject }: BlackHoleProjectsSta
         className="pointer-events-none absolute inset-0 z-[1] h-full w-full"
       />
 
-      {/* Two Vertical Columns: 3 Projects on Left, 3 Projects on Right */}
+      {/* Two Vertical Columns: 3 Featured Items on Left, 3 on Right */}
       <div className="relative z-10 grid grid-cols-2 gap-3.5 sm:gap-x-10 sm:gap-y-6 lg:gap-x-16 lg:gap-y-6">
-        {PROJECTS.map((project, idx) => (
+        {VAULT_PROJECTS.map((project, idx) => (
           <button
             key={project.id}
             ref={(el) => {
@@ -801,12 +814,19 @@ export function BlackHoleProjectsStage({ onSelectProject }: BlackHoleProjectsSta
             }}
             type="button"
             onClick={() => onSelectProject(project)}
-            className="vault-card group flex min-h-[118px] w-full flex-col justify-between rounded-2xl p-4 text-left will-change-transform sm:min-h-[148px] sm:p-6 cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#DC143C]"
+            className="vault-card group flex min-h-[124px] w-full flex-col justify-between rounded-2xl p-4 text-left will-change-transform sm:min-h-[154px] sm:p-6 cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#DC143C]"
           >
             <div className="flex items-start justify-between gap-2">
-              <span className="font-mono text-[10px] tracking-[0.14em] text-[#DC143C] sm:text-[11px]">
-                {project.index} · {project.categoryLabel}
-              </span>
+              <div className="flex flex-wrap items-center gap-1.5 sm:gap-2">
+                <span className="font-mono text-[10px] tracking-[0.14em] text-[#DC143C] sm:text-[11px]">
+                  {project.index}
+                </span>
+                <span
+                  className={`rounded-full border px-2 py-0.5 text-[9px] font-semibold tracking-wide sm:text-[10px] ${KIND_BADGE_CLASS[project.kind]}`}
+                >
+                  {project.kindLabel}
+                </span>
+              </div>
               <ArrowUpRight className="h-4 w-4 shrink-0 text-neutral-400 transition-transform duration-150 group-hover:translate-x-0.5 group-hover:-translate-y-0.5 group-hover:text-white" />
             </div>
 
@@ -822,14 +842,14 @@ export function BlackHoleProjectsStage({ onSelectProject }: BlackHoleProjectsSta
         ))}
       </div>
 
-      {/* Minimal Controls Only — Zero Unwanted Copy */}
-      <div className="relative z-20 mt-8 flex items-center justify-center gap-2">
+      {/* Controls: Mute, Replay, and View All Projects */}
+      <div className="relative z-20 mt-8 flex flex-wrap items-center justify-center gap-2.5">
         <button
           type="button"
           onClick={() => soundEngine.toggleMute()}
           aria-label={muted ? 'Unmute vortex sound effects' : 'Mute vortex sound effects'}
           title={muted ? 'Unmute sound' : 'Mute sound'}
-          className="inline-flex h-8.5 w-8.5 items-center justify-center rounded-full border border-white/15 bg-[#0B0810]/85 text-neutral-200 transition-colors hover:border-[#DC143C]/70 hover:text-white cursor-pointer"
+          className="inline-flex h-9 w-9 items-center justify-center rounded-full border border-white/15 bg-[#0B0810]/85 text-neutral-200 transition-colors hover:border-[#DC143C]/70 hover:text-white cursor-pointer"
         >
           {muted ? (
             <VolumeX className="h-3.5 w-3.5 text-neutral-400" />
@@ -845,6 +865,20 @@ export function BlackHoleProjectsStage({ onSelectProject }: BlackHoleProjectsSta
           <RotateCcw className="h-3.5 w-3.5 text-[#DC143C]" />
           <span>Replay</span>
         </button>
+        {onViewAllProjects && (
+          <button
+            type="button"
+            onClick={onViewAllProjects}
+            className="inline-flex items-center gap-2 rounded-full bg-[#DC143C] px-5 py-2 text-xs font-semibold text-white shadow-[0_0_24px_rgba(220,20,60,0.38)] transition-colors hover:bg-[#b51031] cursor-pointer whitespace-nowrap"
+          >
+            <span>{allProjectsOpen ? 'Hide All Projects' : 'View All Projects'}</span>
+            <ArrowDown
+              className={`h-3.5 w-3.5 transition-transform duration-200 ${
+                allProjectsOpen ? 'rotate-180' : ''
+              }`}
+            />
+          </button>
+        )}
       </div>
     </div>
   );

@@ -366,8 +366,8 @@ export function GlobalLiquidStream({
       const isMobile = vw < 640;
       const isDesktop = vw >= 1024;
 
-      const w = isMobile ? 12 : isDesktop ? clamp(vw * 0.017, 20, 24) : 17;
-      const wHero = isMobile ? 16 : isDesktop ? 28 : 22;
+      const w = isMobile ? 16 : isDesktop ? clamp(vw * 0.023, 27, 34) : 22;
+      const wHero = isMobile ? 20 : isDesktop ? 36 : 28;
       const xL = isMobile ? 18 : isDesktop ? 42 : 30;
       const xR = vw - xL;
       const startY = isMobile ? 60 : 66;
@@ -379,6 +379,7 @@ export function GlobalLiquidStream({
       const credentials = getRelBox(scopeEl, 'credentials');
       const experience = getRelBox(scopeEl, 'experience');
       const architecture = getRelBox(scopeEl, 'architecture');
+      const allProjects = getRelBox(scopeEl, 'all-projects');
       const contact = getRelBox(scopeEl, 'contact');
       const footerMarquee = getRelBox(scopeEl, 'footer-marquee');
       const siteFooter = getRelBox(scopeEl, 'site-footer');
@@ -553,6 +554,13 @@ export function GlobalLiquidStream({
         rawKeys.push([curY - vh * 0.6, knots.length - 1]);
       }
 
+      // 6B) EXPANDED ALL PROJECTS (#all-projects): clean straight vertical run when expanded
+      if (allProjects && allProjects.height > 20) {
+        const allEnd = Math.max(curY + 80, allProjects.top + allProjects.height - 48);
+        pushStraight(allEnd, w);
+        rawKeys.push([curY - vh * 0.6, knots.length - 1]);
+      }
+
       // 8) CONTACT (#contact) -> Connects directly into the REAL Marquee Diamond Crystal!
       if (contact) {
         const rad = isMobile ? 28 : isDesktop ? 76 : 52;
@@ -709,7 +717,14 @@ export function GlobalLiquidStream({
       if (!seg || seg.L < 1) return vh;
 
       const scopeRect = scopeEl.getBoundingClientRect();
-      const L = prefersReduced ? seg.L : clamp(reachLength(scrollY), 0, seg.L);
+      const targetL = prefersReduced ? seg.L : clamp(reachLength(scrollY), 0, seg.L);
+      // Gentler, calmer glide speed (not instant snap, not sluggish)
+      const L =
+        st.drawn < 0 || prefersReduced
+          ? targetL
+          : Math.abs(targetL - st.drawn) < 0.6
+            ? targetL
+            : st.drawn + (targetL - st.drawn) * 0.24;
       const isDocked = L >= seg.L - 10;
 
       if (Math.abs(L - st.drawn) > 0.25) {
@@ -736,7 +751,7 @@ export function GlobalLiquidStream({
       } else {
         dotEl.setAttribute('cx', String(n1(head.x)));
         dotEl.setAttribute('cy', String(n1(head.y)));
-        dotEl.setAttribute('r', String(n1(head.w * 0.18)));
+        dotEl.setAttribute('r', String(n1(head.w * 0.16)));
         dotEl.style.opacity = '1';
       }
 

@@ -1,12 +1,18 @@
 import { useEffect } from 'react';
-import { X, ArrowUpRight } from 'lucide-react';
+import { X, ArrowUpRight, Github } from 'lucide-react';
 import type { ProjectItem } from '../data/portfolio';
-import { ProjectCardVisual } from './ProjectCardVisual';
 
 interface ProjectModalProps {
   project: ProjectItem | null;
   onClose: () => void;
 }
+
+const KIND_BADGE_CLASS: Record<ProjectItem['kind'], string> = {
+  platform: 'border-[#DC143C]/60 bg-[#DC143C]/18 text-[#ff8fa3]',
+  project: 'border-white/20 bg-white/[0.06] text-neutral-200',
+  service: 'border-amber-400/45 bg-amber-500/12 text-amber-200',
+  'client-service': 'border-rose-400/50 bg-rose-500/14 text-rose-200',
+};
 
 export function ProjectModal({ project, onClose }: ProjectModalProps) {
   useEffect(() => {
@@ -39,14 +45,20 @@ export function ProjectModal({ project, onClose }: ProjectModalProps) {
       >
         <div className="flex items-start justify-between gap-6 border-b border-white/10 pb-6">
           <div>
-            <p className="flex items-center gap-2 font-mono text-xs text-red-400 tabular-nums">
-              <span>{project.index}</span>
-              <span aria-hidden="true">·</span>
-              <span>{project.categoryLabel}</span>
-            </p>
+            <div className="flex flex-wrap items-center gap-2.5">
+              <span className="font-mono text-xs text-[#DC143C] tabular-nums">
+                {project.index}
+              </span>
+              <span
+                className={`rounded-full border px-2.5 py-0.5 text-[11px] font-semibold tracking-wide ${KIND_BADGE_CLASS[project.kind]}`}
+              >
+                {project.kindLabel}
+              </span>
+              <span className="text-xs text-neutral-500">{project.categoryLabel}</span>
+            </div>
             <h3
               id="drawer-project-title"
-              className="mt-2.5 text-2xl font-bold tracking-tight text-white sm:text-3xl"
+              className="mt-3 text-2xl font-bold tracking-tight text-white sm:text-3xl"
             >
               {project.title}
             </h3>
@@ -62,8 +74,12 @@ export function ProjectModal({ project, onClose }: ProjectModalProps) {
           </button>
         </div>
 
-        <div className="mt-6">
-          <ProjectCardVisual project={project} />
+        <div className="mt-6 overflow-hidden rounded-2xl border border-white/10 bg-[#08080A]">
+          <img
+            src={project.previewImage}
+            alt={`${project.title} preview`}
+            className="aspect-video w-full object-cover"
+          />
         </div>
 
         <p className="mt-7 text-[15px] leading-relaxed text-neutral-300">
@@ -95,21 +111,32 @@ export function ProjectModal({ project, onClose }: ProjectModalProps) {
           </ol>
         </div>
 
-        <div className="mt-auto flex flex-wrap items-center justify-between gap-4 border-t border-white/10 pt-6">
-          {project.liveUrl ? (
-            <a
-              href={project.liveUrl}
-              target="_blank"
-              rel="noreferrer"
-              className="inline-flex items-center gap-2 rounded-sm bg-white px-5 py-2.5 text-xs font-semibold text-[#0A0A0A] transition-colors hover:bg-neutral-200 whitespace-nowrap shrink-0"
-            >
-              <span>{project.liveLabel ?? 'Open live project'}</span>
-              <ArrowUpRight className="h-3.5 w-3.5" />
-            </a>
-          ) : (
-            <span className="text-xs text-neutral-500">{project.availabilityNote}</span>
-          )}
-          <span className="text-xs text-neutral-500">{project.stackLabel}</span>
+        <div className="mt-8 flex flex-wrap items-center justify-between gap-4 border-t border-white/10 pt-6">
+          <div className="flex flex-wrap items-center gap-2.5">
+            {project.liveUrl && (
+              <a
+                href={project.liveUrl}
+                target="_blank"
+                rel="noreferrer"
+                className="inline-flex items-center gap-2 rounded-full bg-[#DC143C] px-5 py-2.5 text-xs font-semibold text-white transition-colors hover:bg-[#b51031] whitespace-nowrap shrink-0"
+              >
+                <span>{project.liveLabel ?? 'Open live site'}</span>
+                <ArrowUpRight className="h-3.5 w-3.5" />
+              </a>
+            )}
+            {project.githubUrl && (
+              <a
+                href={project.githubUrl}
+                target="_blank"
+                rel="noreferrer"
+                className="inline-flex items-center gap-2 rounded-full border border-white/15 px-4 py-2.5 text-xs font-semibold text-neutral-200 transition-colors hover:border-[#DC143C] hover:text-white whitespace-nowrap shrink-0"
+              >
+                <Github className="h-3.5 w-3.5" />
+                <span>GitHub</span>
+              </a>
+            )}
+          </div>
+          <span className="text-xs text-neutral-500">{project.statusNote ?? project.stackLabel}</span>
         </div>
       </div>
     </div>

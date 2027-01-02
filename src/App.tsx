@@ -21,6 +21,7 @@ import { IntroOverlay } from './components/IntroOverlay';
 import { CustomCursor } from './components/CustomCursor';
 import { HeroScene3D } from './components/HeroScene3D';
 import { BlackHoleProjectsStage } from './components/BlackHoleProjectsStage';
+import { AllProjectsSection } from './components/AllProjectsSection';
 import { ProjectModal } from './components/ProjectModal';
 import { ResumeModal } from './components/ResumeModal';
 import { GlobalLiquidStream } from './components/GlobalLiquidStream';
@@ -42,7 +43,7 @@ const SUMMARY_STATS = [
   { value: '10', label: 'Active Agency Clients' },
   { value: '7th', label: 'IIT Bombay Top 10 Finale' },
   { value: '25+', label: 'Books Sold to Students' },
-  { value: '6', label: 'Shipped & Hardware Builds' },
+  { value: '12', label: 'Platforms, Builds & Services' },
 ];
 
 export default function App() {
@@ -55,6 +56,7 @@ export default function App() {
   } | null>(null);
 
   const [selectedProject, setSelectedProject] = useState<ProjectItem | null>(null);
+  const [showAllProjects, setShowAllProjects] = useState(false);
   const [showResume, setShowResume] = useState(false);
   const [copiedEmail, setCopiedEmail] = useState(false);
   const [activeSection, setActiveSection] = useState<string>('hero');
@@ -217,9 +219,9 @@ export default function App() {
     }
 
     const lenis = new Lenis({
-      lerp: 0.1,
+      lerp: 0.068,
       smoothWheel: true,
-      wheelMultiplier: 1.0,
+      wheelMultiplier: 0.92,
     });
     lenisRef.current = lenis;
 
@@ -493,6 +495,7 @@ export default function App() {
         <GlobalLiquidStream
           mainRef={flowScopeRef}
           syncRef={globalStreamSyncRef}
+          refreshKey={showAllProjects ? 'all-open' : 'all-closed'}
         />
         <main>
         {/* ================================================================
@@ -988,9 +991,53 @@ export default function App() {
             <h2 className="font-display mb-10 text-center text-3xl font-bold tracking-tight text-white sm:text-5xl">
               Projects
             </h2>
-            <BlackHoleProjectsStage onSelectProject={setSelectedProject} />
+            <BlackHoleProjectsStage
+              onSelectProject={setSelectedProject}
+              allProjectsOpen={showAllProjects}
+              onViewAllProjects={() => {
+                setShowAllProjects((prev) => {
+                  const next = !prev;
+                  if (next) {
+                    window.setTimeout(() => {
+                      const el = document.getElementById('all-projects');
+                      if (el) {
+                        if (lenisRef.current) {
+                          lenisRef.current.scrollTo(el, { offset: -64, duration: 1.1 });
+                        } else {
+                          el.scrollIntoView({ behavior: 'smooth', block: 'start' });
+                        }
+                      }
+                      updateLiquidFlowsRef.current?.();
+                    }, 90);
+                  } else {
+                    window.setTimeout(() => updateLiquidFlowsRef.current?.(), 60);
+                  }
+                  return next;
+                });
+              }}
+            />
           </div>
         </section>
+
+        {showAllProjects && (
+          <AllProjectsSection
+            onSelectProject={setSelectedProject}
+            onClose={() => {
+              setShowAllProjects(false);
+              window.setTimeout(() => {
+                const arch = document.getElementById('architecture');
+                if (arch) {
+                  if (lenisRef.current) {
+                    lenisRef.current.scrollTo(arch, { offset: -64, duration: 0.9 });
+                  } else {
+                    arch.scrollIntoView({ behavior: 'smooth', block: 'start' });
+                  }
+                }
+                updateLiquidFlowsRef.current?.();
+              }, 60);
+            }}
+          />
+        )}
 
         {/* ================================================================
             8. GET IN TOUCH — DIRECT CHANNELS + CLEAN FORM
