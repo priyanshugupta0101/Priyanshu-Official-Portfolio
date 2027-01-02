@@ -1,12 +1,11 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
-import { ArrowDown, ArrowUpRight, RotateCcw, Volume2, VolumeX } from 'lucide-react';
+import { ArrowUpRight, RotateCcw, Volume2, VolumeX } from 'lucide-react';
 import { VAULT_PROJECTS, type ProjectItem } from '../data/portfolio';
 import { soundEngine } from '../utils/soundFx';
 
 interface BlackHoleProjectsStageProps {
   onSelectProject: (project: ProjectItem) => void;
   onViewAllProjects?: () => void;
-  allProjectsOpen?: boolean;
 }
 
 const KIND_BADGE_CLASS: Record<ProjectItem['kind'], string> = {
@@ -490,7 +489,6 @@ function drawEmbers(ctx: CanvasRenderingContext2D, embers: Ember[]) {
 export function BlackHoleProjectsStage({
   onSelectProject,
   onViewAllProjects,
-  allProjectsOpen = false,
 }: BlackHoleProjectsStageProps) {
   const stageRef = useRef<HTMLDivElement | null>(null);
   const canvasRef = useRef<HTMLCanvasElement | null>(null);
@@ -871,12 +869,8 @@ export function BlackHoleProjectsStage({
             onClick={onViewAllProjects}
             className="inline-flex items-center gap-2 rounded-full bg-[#DC143C] px-5 py-2 text-xs font-semibold text-white shadow-[0_0_24px_rgba(220,20,60,0.38)] transition-colors hover:bg-[#b51031] cursor-pointer whitespace-nowrap"
           >
-            <span>{allProjectsOpen ? 'Hide All Projects' : 'View All Projects'}</span>
-            <ArrowDown
-              className={`h-3.5 w-3.5 transition-transform duration-200 ${
-                allProjectsOpen ? 'rotate-180' : ''
-              }`}
-            />
+            <span>View All Projects</span>
+            <ArrowUpRight className="h-3.5 w-3.5" />
           </button>
         )}
       </div>

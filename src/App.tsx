@@ -21,7 +21,8 @@ import { IntroOverlay } from './components/IntroOverlay';
 import { CustomCursor } from './components/CustomCursor';
 import { HeroScene3D } from './components/HeroScene3D';
 import { BlackHoleProjectsStage } from './components/BlackHoleProjectsStage';
-import { AllProjectsSection } from './components/AllProjectsSection';
+import { ProjectsPage } from './components/ProjectsPage';
+import { SocialLinksBar } from './components/SocialLinksBar';
 import { ProjectModal } from './components/ProjectModal';
 import { ResumeModal } from './components/ResumeModal';
 import { GlobalLiquidStream } from './components/GlobalLiquidStream';
@@ -47,8 +48,11 @@ const SUMMARY_STATS = [
 ];
 
 export default function App() {
+  const [currentPage, setCurrentPage] = useState<'home' | 'projects'>(() =>
+    window.location.hash === '#/projects' ? 'projects' : 'home',
+  );
   const [introKey, setIntroKey] = useState(0);
-  const [showIntro, setShowIntro] = useState(true);
+  const [showIntro, setShowIntro] = useState(() => window.location.hash !== '#/projects');
   const [hoveredChar, setHoveredChar] = useState<{
     char: string;
     x: number;
@@ -56,10 +60,10 @@ export default function App() {
   } | null>(null);
 
   const [selectedProject, setSelectedProject] = useState<ProjectItem | null>(null);
-  const [showAllProjects, setShowAllProjects] = useState(false);
   const [showResume, setShowResume] = useState(false);
   const [copiedEmail, setCopiedEmail] = useState(false);
   const [activeSection, setActiveSection] = useState<string>('hero');
+  const returnToVaultRef = useRef(false);
 
   const [formName, setFormName] = useState('');
   const [formEmail, setFormEmail] = useState('');
@@ -109,8 +113,44 @@ export default function App() {
     setShowIntro(true);
   };
 
+  // Sync dedicated #/projects page with browser Back / Forward navigation
+  useEffect(() => {
+    const syncFromHash = () => {
+      const next = window.location.hash === '#/projects' ? 'projects' : 'home';
+      setCurrentPage(next);
+      if (next === 'projects') {
+        setShowIntro(false);
+      }
+    };
+    window.addEventListener('hashchange', syncFromHash);
+    return () => window.removeEventListener('hashchange', syncFromHash);
+  }, []);
+
+  const openProjectsPage = useCallback(() => {
+    returnToVaultRef.current = true;
+    setSelectedProject(null);
+    if (window.location.hash !== '#/projects') {
+      window.location.hash = '#/projects';
+    } else {
+      setCurrentPage('projects');
+    }
+    window.scrollTo({ top: 0, behavior: 'auto' });
+  }, []);
+
+  const backToHome = useCallback(() => {
+    setSelectedProject(null);
+    if (window.location.hash === '#/projects') {
+      window.history.pushState(null, '', window.location.pathname + window.location.search);
+    }
+    setCurrentPage('home');
+  }, []);
+
   // Zero-re-render silky smooth scrolling, scroll-spy menu tabs & liquid flow spines
   useEffect(() => {
+    if (currentPage !== 'home') {
+      lenisRef.current = null;
+      return;
+    }
     const sectionIds = [
       'hero',
       'about',
@@ -258,16 +298,17 @@ export default function App() {
       lenis.destroy();
       lenisRef.current = null;
     };
-  }, []);
+  }, [currentPage]);
 
   useEffect(() => {
     if (!lenisRef.current) return;
     if (showIntro || selectedProject || showResume) lenisRef.current.stop();
     else lenisRef.current.start();
-  }, [showIntro, selectedProject, showResume]);
+  }, [showIntro, selectedProject, showResume, currentPage]);
 
   // Smooth section reveals
   useEffect(() => {
+    if (currentPage !== 'home') return;
     const els = document.querySelectorAll('.reveal-section');
     if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
       els.forEach((el) => el.classList.add('is-visible'));
@@ -285,8 +326,25 @@ export default function App() {
       { threshold: 0.08 },
     );
     els.forEach((el) => observer.observe(el));
+
+    // Return smoothly to the Projects Vault when coming back from the Projects page
+    if (returnToVaultRef.current) {
+      returnToVaultRef.current = false;
+      window.setTimeout(() => {
+        const arch = document.getElementById('architecture');
+        if (arch) {
+          if (lenisRef.current) {
+            lenisRef.current.scrollTo(arch, { offset: -64, immediate: true });
+          } else {
+            arch.scrollIntoView({ behavior: 'auto', block: 'start' });
+          }
+        }
+        updateLiquidFlowsRef.current?.();
+      }, 40);
+    }
+
     return () => observer.disconnect();
-  }, []);
+  }, [currentPage]);
 
   const handleLetterEnter = (e: React.MouseEvent<HTMLSpanElement>, char: string) => {
     const hero = heroSectionRef.current;
@@ -472,6 +530,24 @@ export default function App() {
     }
   };
 
+  if (currentPage === 'projects') {
+    return (
+      <>
+        <CustomCursor />
+        <ProjectsPage
+          onBackHome={backToHome}
+          onSelectProject={setSelectedProject}
+          onOpenResume={() => setShowResume(true)}
+        />
+        <ProjectModal
+          project={selectedProject}
+          onClose={() => setSelectedProject(null)}
+        />
+        <ResumeModal open={showResume} onClose={() => setShowResume(false)} />
+      </>
+    );
+  }
+
   return (
     <div id="top" className="min-h-screen bg-[#060607] text-[#F5F5F5]">
       {showIntro && (
@@ -495,7 +571,6 @@ export default function App() {
         <GlobalLiquidStream
           mainRef={flowScopeRef}
           syncRef={globalStreamSyncRef}
-          refreshKey={showAllProjects ? 'all-open' : 'all-closed'}
         />
         <main>
         {/* ================================================================
@@ -993,51 +1068,10 @@ export default function App() {
             </h2>
             <BlackHoleProjectsStage
               onSelectProject={setSelectedProject}
-              allProjectsOpen={showAllProjects}
-              onViewAllProjects={() => {
-                setShowAllProjects((prev) => {
-                  const next = !prev;
-                  if (next) {
-                    window.setTimeout(() => {
-                      const el = document.getElementById('all-projects');
-                      if (el) {
-                        if (lenisRef.current) {
-                          lenisRef.current.scrollTo(el, { offset: -64, duration: 1.1 });
-                        } else {
-                          el.scrollIntoView({ behavior: 'smooth', block: 'start' });
-                        }
-                      }
-                      updateLiquidFlowsRef.current?.();
-                    }, 90);
-                  } else {
-                    window.setTimeout(() => updateLiquidFlowsRef.current?.(), 60);
-                  }
-                  return next;
-                });
-              }}
+              onViewAllProjects={openProjectsPage}
             />
           </div>
         </section>
-
-        {showAllProjects && (
-          <AllProjectsSection
-            onSelectProject={setSelectedProject}
-            onClose={() => {
-              setShowAllProjects(false);
-              window.setTimeout(() => {
-                const arch = document.getElementById('architecture');
-                if (arch) {
-                  if (lenisRef.current) {
-                    lenisRef.current.scrollTo(arch, { offset: -64, duration: 0.9 });
-                  } else {
-                    arch.scrollIntoView({ behavior: 'smooth', block: 'start' });
-                  }
-                }
-                updateLiquidFlowsRef.current?.();
-              }, 60);
-            }}
-          />
-        )}
 
         {/* ================================================================
             8. GET IN TOUCH — DIRECT CHANNELS + CLEAN FORM
@@ -1329,6 +1363,14 @@ export default function App() {
                 </form>
               </div>
             </div>
+
+            {/* Social & Direct Platform Links (WhatsApp, Email, Phone, GitHub, LinkedIn) */}
+            <div className="mt-10 border-t border-white/[0.08] pt-8">
+              <p className="mb-4 font-mono text-[11px] tracking-[0.18em] text-neutral-400">
+                CONNECT DIRECTLY
+              </p>
+              <SocialLinksBar variant="cards" />
+            </div>
           </div>
         </section>
         </main>
@@ -1348,36 +1390,38 @@ export default function App() {
               </p>
             </div>
 
-            <div className="flex flex-wrap items-center gap-6 text-xs text-neutral-400">
-              <button
-                type="button"
-                onClick={handleReplayIntro}
-                className="transition-colors hover:text-[#DC143C] cursor-pointer"
-              >
-                Replay intro
-              </button>
-              <a
-                href={PROFILE.githubUrl}
-                target="_blank"
-                rel="noreferrer"
-                className="transition-colors hover:text-white"
-              >
-                GitHub
-              </a>
-              <a
-                href={ASSETS.resumePdf}
-                target="_blank"
-                rel="noreferrer"
-                className="transition-colors hover:text-white"
-              >
-                Resume PDF
-              </a>
-              <a
-                href="#hero"
-                className="transition-colors hover:text-white"
-              >
-                Back to top
-              </a>
+            <div className="flex flex-col items-start gap-4 sm:items-end">
+              <SocialLinksBar variant="icons" />
+              <div className="flex flex-wrap items-center gap-6 text-xs text-neutral-400">
+                <button
+                  type="button"
+                  onClick={handleReplayIntro}
+                  className="transition-colors hover:text-[#DC143C] cursor-pointer"
+                >
+                  Replay intro
+                </button>
+                <button
+                  type="button"
+                  onClick={openProjectsPage}
+                  className="transition-colors hover:text-white cursor-pointer"
+                >
+                  All projects
+                </button>
+                <a
+                  href={ASSETS.resumePdf}
+                  target="_blank"
+                  rel="noreferrer"
+                  className="transition-colors hover:text-white"
+                >
+                  Resume PDF
+                </a>
+                <a
+                  href="#hero"
+                  className="transition-colors hover:text-white"
+                >
+                  Back to top
+                </a>
+              </div>
             </div>
           </div>
 
