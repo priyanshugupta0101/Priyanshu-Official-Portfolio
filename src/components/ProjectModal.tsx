@@ -1,6 +1,6 @@
 import { useEffect } from 'react';
 import { X, ArrowUpRight, Github } from 'lucide-react';
-import type { ProjectItem } from '../data/portfolio';
+import { PROFILE, type ProjectItem } from '../data/portfolio';
 
 interface ProjectModalProps {
   project: ProjectItem | null;
@@ -8,10 +8,10 @@ interface ProjectModalProps {
 }
 
 const KIND_BADGE_CLASS: Record<ProjectItem['kind'], string> = {
-  platform: 'border-[#DC143C]/60 bg-[#DC143C]/18 text-[#ff8fa3]',
-  project: 'border-white/20 bg-white/[0.06] text-neutral-200',
-  service: 'border-amber-400/45 bg-amber-500/12 text-amber-200',
-  'client-service': 'border-rose-400/50 bg-rose-500/14 text-rose-200',
+  platform: 'border-[#FF6B85]/75 bg-[#C11235] text-white shadow-[0_4px_14px_rgba(0,0,0,0.45)]',
+  project: 'border-white/35 bg-[#12141A] text-white shadow-[0_4px_14px_rgba(0,0,0,0.5)]',
+  service: 'border-amber-300/75 bg-[#B45309] text-white shadow-[0_4px_14px_rgba(0,0,0,0.45)]',
+  'client-service': 'border-fuchsia-300/75 bg-[#86198F] text-white shadow-[0_4px_14px_rgba(0,0,0,0.45)]',
 };
 
 export function ProjectModal({ project, onClose }: ProjectModalProps) {
@@ -132,7 +132,9 @@ export function ProjectModal({ project, onClose }: ProjectModalProps) {
                 className="inline-flex items-center gap-2 rounded-full border border-white/15 px-4 py-2.5 text-xs font-semibold text-neutral-200 transition-colors hover:border-[#DC143C] hover:text-white whitespace-nowrap shrink-0"
               >
                 <Github className="h-3.5 w-3.5" />
-                <span>GitHub</span>
+                <span>
+                  {project.githubUrl === PROFILE.githubUrl ? 'GitHub' : 'GitHub Repo'}
+                </span>
               </a>
             )}
           </div>

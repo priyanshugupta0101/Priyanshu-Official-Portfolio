@@ -9,10 +9,10 @@ interface ProjectsPageProps {
 }
 
 const KIND_BADGE_CLASS: Record<ProjectItem['kind'], string> = {
-  platform: 'border-[#DC143C]/65 bg-[#DC143C]/18 text-[#ff8fa3]',
-  project: 'border-white/20 bg-white/[0.06] text-neutral-200',
-  service: 'border-amber-400/45 bg-amber-500/12 text-amber-200',
-  'client-service': 'border-rose-400/50 bg-rose-500/14 text-rose-200',
+  platform: 'border-[#FF6B85]/75 bg-[#C11235] text-white shadow-[0_4px_14px_rgba(0,0,0,0.48)]',
+  project: 'border-white/35 bg-[#12141A] text-white shadow-[0_4px_14px_rgba(0,0,0,0.52)]',
+  service: 'border-amber-300/75 bg-[#B45309] text-white shadow-[0_4px_14px_rgba(0,0,0,0.48)]',
+  'client-service': 'border-fuchsia-300/75 bg-[#86198F] text-white shadow-[0_4px_14px_rgba(0,0,0,0.48)]',
 };
 
 export function ProjectsPage({
@@ -183,7 +183,9 @@ export function ProjectsPage({
                         className="inline-flex items-center gap-1.5 rounded-full border border-white/15 px-3 py-1.5 text-[11px] font-medium text-neutral-200 transition-colors hover:border-[#DC143C] hover:text-white whitespace-nowrap"
                       >
                         <Github className="h-3 w-3" />
-                        <span>GitHub</span>
+                        <span>
+                          {project.githubUrl === PROFILE.githubUrl ? 'GitHub' : 'Repo'}
+                        </span>
                       </a>
                     )}
                     <button
