@@ -54,6 +54,11 @@ export const KEY_METRICS = [
 export type ProjectCategory = 'all' | 'web' | 'hardware';
 export type ProjectKind = 'platform' | 'project' | 'service' | 'client-service';
 
+export interface TechStackGroup {
+  layer: string;
+  items: string[];
+}
+
 export interface ProjectItem {
   id: string;
   index: string;
@@ -65,8 +70,9 @@ export interface ProjectItem {
   categoryLabel: string;
   stackLabel: string;
   summary: string;
+  targetUsers: string[];
+  techStack: TechStackGroup[];
   highlights: string[];
-  workflow: string[];
   previewImage: string;
   liveUrl?: string;
   liveLabel?: string;
@@ -87,19 +93,24 @@ export const PROJECTS: ProjectItem[] = [
     kind: 'platform',
     kindLabel: 'Platform',
     categoryLabel: 'Launched Platform',
-    stackLabel: 'Web App · Modern UI · Daily Workflows',
+    stackLabel: 'React · TypeScript · Express · Firebase',
     summary:
-      'A dark, minimal, GitHub-inspired daily task tracker for 2027 — complete tasks to darken your yearly consistency grid, track streaks and monthly progress, switch themes, and save privately in your browser.',
-    highlights: [
-      'GitHub-style 2027 yearly consistency grid darkened as daily tasks complete',
-      'Live streak tracking, full days count, and monthly completion insights',
-      'Theme switcher with fast, private browser-local persistence',
-      'Actively maintained and deployed live on Vercel',
+      'A dark, minimal daily task tracker for 2027 where completing tasks fills a GitHub-style yearly consistency grid and builds visible streaks.',
+    targetUsers: [
+      'Students, developers, and makers tracking daily habits and consistency',
+      'Designed for private browser-first check-ins with zero setup friction',
+      'Supports multiple visual themes and instant monthly progress summaries',
     ],
-    workflow: [
-      'Add daily goals and tasks for any square on the yearly grid',
-      'Check off completed tasks to build visible streaks and momentum',
-      'Review monthly completion averages across the year',
+    techStack: [
+      { layer: 'Frontend', items: ['React', 'TypeScript', 'Tailwind CSS', 'Vite'] },
+      { layer: 'Backend', items: ['Node.js', 'Express'] },
+      { layer: 'Database', items: ['Firebase', 'Browser LocalStorage'] },
+      { layer: 'Hosting', items: ['Vercel', 'Vercel Analytics'] },
+    ],
+    highlights: [
+      '2027 yearly consistency grid darkened as daily tasks complete',
+      'Live streak tracking, full-day counters, and monthly averages',
+      'Theme switcher with fast private browser storage',
     ],
     previewImage: previewDaymit,
     liveUrl: 'https://daymit.vercel.app',
@@ -117,19 +128,24 @@ export const PROJECTS: ProjectItem[] = [
     kind: 'platform',
     kindLabel: 'Platform',
     categoryLabel: 'Open Platform',
-    stackLabel: 'Web App · QR Styling · Exportable Graphics',
+    stackLabel: 'React · TypeScript · Express · QRCode',
     summary:
-      'Turn any boring link into an adorable, scannable postage-stamp QR code — drop in a pic, pick chunky cute dots, add a caption & price tag, and download it in seconds.',
-    highlights: [
-      'Open-access generator built for everyone — creators, students, and small shops',
-      'Drop or paste any photo inside a postage-stamp QR frame with custom dot sizes',
-      'Supports websites, social handles, and Wi-Fi notes with photo-safe error correction',
-      'Download crisp scannable stamp artwork immediately in seconds',
+      'Turn any link, social handle, or Wi-Fi note into a custom scannable postage-stamp QR code with your own image, chunky dots, and caption.',
+    targetUsers: [
+      'Small businesses, creators, students, and anyone sharing QR links',
+      'Open-access tool requiring no login or design software',
+      'Produces print-ready and social-ready stamps in seconds',
     ],
-    workflow: [
-      'Paste any link, social handle, or Wi-Fi note',
-      'Pick image art, chunky dot style, caption, and stamp price tag',
-      'Download and share the scannable postage-stamp QR code',
+    techStack: [
+      { layer: 'Frontend', items: ['React', 'TypeScript', 'Tailwind CSS', 'Vite'] },
+      { layer: 'Backend', items: ['Node.js', 'Express'] },
+      { layer: 'Graphics', items: ['qrcode', 'HTML5 Canvas Export'] },
+      { layer: 'Hosting', items: ['Vercel', 'Vercel Analytics'] },
+    ],
+    highlights: [
+      'Drop or paste any photo inside a decorative stamp QR frame',
+      'Customizable dot size, captions, price tags, and Wi-Fi links',
+      'Photo-safe error correction with instant image download',
     ],
     previewImage: previewCuteQrStamp,
     liveUrl: 'https://thecuteqrstamp.vercel.app',
@@ -147,19 +163,24 @@ export const PROJECTS: ProjectItem[] = [
     kind: 'platform',
     kindLabel: 'Platform',
     categoryLabel: 'Student Platform',
-    stackLabel: 'Web Technologies · Vercel · Community Systems',
+    stackLabel: 'React · Three.js · Express · Firebase',
     summary:
-      'A class-focused collaboration hub built for first-year IT Engineering students, bringing together student profiles, interactive ID cards, a batch directory, note exchange, campus notices, polls, and a likes-based leaderboard.',
-    highlights: [
-      'Batch directory and interactive student ID cards for quick peer discovery',
-      'Shared academic resource archive and structured note requests',
-      'Campus polls and likes-based leaderboard encouraging class participation',
-      'Deployed live on Vercel as a unified hub for day-to-day college coordination',
+      'A class collaboration hub for IT Engineering students combining student profiles, batch directory, shared notes, campus polls, and a leaderboard.',
+    targetUsers: [
+      'First-year IT Engineering classmates coordinating notes and updates',
+      'Replaces scattered WhatsApp links with one structured academic hub',
+      'Encourages peer participation through campus polls and aura rankings',
     ],
-    workflow: [
-      'Identify fragmented class links and notes across chat groups',
-      'Structure profiles, resource feeds, polls, and leaderboard flows',
-      'Build responsive web interface and deploy continuously on Vercel',
+    techStack: [
+      { layer: 'Frontend', items: ['React', 'TypeScript', 'Tailwind CSS', 'Three.js', 'Motion'] },
+      { layer: 'Backend', items: ['Node.js', 'Express', 'Multer'] },
+      { layer: 'Database', items: ['Firebase Firestore', 'Firebase Auth'] },
+      { layer: 'Hosting', items: ['Vercel', 'Vercel Analytics'] },
+    ],
+    highlights: [
+      'Batch directory with interactive student ID cards',
+      'Shared academic notes, PYQs, and campus noticeboard',
+      'Live study-mood polls and likes-based student leaderboard',
     ],
     previewImage: previewItAdda,
     liveUrl: 'https://itadda.vercel.app',
@@ -177,20 +198,24 @@ export const PROJECTS: ProjectItem[] = [
     kind: 'client-service',
     kindLabel: 'Client Service',
     categoryLabel: 'Client Print Workflow',
-    stackLabel: 'QR Workflow · Web App · OTP Print Queue',
+    stackLabel: 'React · Express · PostgreSQL · Drizzle ORM',
     summary:
-      'A smart print-kiosk platform and service provided to stationery and copy-shop clients to replace manual pen-drive and chat transfers with a connected customer and owner queue.',
-    highlights: [
-      'Customers scan the store QR code and upload documents directly from their phone',
-      'Configurable print settings generate a unique 4-digit OTP for each order',
-      'Shop owner enters the OTP on the terminal to release printing immediately',
-      'Digital receipt displays store payment QR for faster counter checkout',
+      'A QR-based print kiosk system for stationery shops that replaces pen drives and chat transfers with instant phone uploads and a 4-digit OTP queue.',
+    targetUsers: [
+      'Local stationery and photocopy shop owners handling daily student queues',
+      'Students printing PDFs, Word files, and notes directly from mobile',
+      'Cuts counter wait time and protects customer file privacy',
     ],
-    workflow: [
-      'Scan Shop QR',
-      'Upload File & Choose Print Settings',
-      'Issue 4-Digit OTP',
-      'Owner Prints & Sends Digital Receipt',
+    techStack: [
+      { layer: 'Frontend', items: ['React', 'TypeScript', 'Tailwind CSS', 'Motion'] },
+      { layer: 'Backend', items: ['Node.js', 'Express', 'Multer', 'PDF.js / pdf-lib', 'qrcode'] },
+      { layer: 'Database', items: ['PostgreSQL', 'Drizzle ORM', 'Firebase'] },
+      { layer: 'Hosting', items: ['Vercel'] },
+    ],
+    highlights: [
+      'Customers scan store QR and upload files up to 50 MB',
+      'Generates a unique 4-digit OTP to release print jobs securely',
+      'Connected customer upload view and shop counter desk',
     ],
     previewImage: previewStationeryCopy,
     liveUrl: 'https://stationaryprint.vercel.app',
@@ -208,19 +233,24 @@ export const PROJECTS: ProjectItem[] = [
     kind: 'service',
     kindLabel: 'Service',
     categoryLabel: 'Event Service',
-    stackLabel: 'QR Scanning · Live Attendance · Entry Desk Web App',
+    stackLabel: 'React · Express · Firebase · Nodemailer',
     summary:
-      'Two-panel QR event check-in & attendance platform built for E-Summit 2027 — featuring 4-digit PIN desk access, branded QR pass emails, live camera/image scanning, and real-time Google Sheets & Excel sync.',
-    highlights: [
-      'Dedicated Team Member and Super Admin panels protected by 4-digit PIN access',
-      'Branded QR pass emails and fast live camera or image pass scanning',
-      'Instant duplicate-entry prevention at registration desks',
-      'Real-time Google Sheets and Excel attendance sync',
+      'A two-panel QR check-in and attendance platform built for E-Summit 2027 with PIN-protected desks, branded pass emails, and live spreadsheet sync.',
+    targetUsers: [
+      'College fest committees, hackathon organizers, and event volunteers',
+      'Separates Team Member desk scanning from Super Admin oversight',
+      'Eliminates paper lists and prevents duplicate pass check-ins',
     ],
-    workflow: [
-      'Sign into the registration desk panel with a 4-digit PIN',
-      'Scan attendee QR passes via live camera or image upload',
-      'Sync verified attendance automatically to Google Sheets & Excel',
+    techStack: [
+      { layer: 'Frontend', items: ['React', 'TypeScript', 'Tailwind CSS', 'Motion', 'jsQR'] },
+      { layer: 'Backend', items: ['Node.js', 'Express', 'Nodemailer', 'qrcode'] },
+      { layer: 'Database', items: ['Firebase Firestore', 'Google Sheets / Excel (xlsx)'] },
+      { layer: 'Hosting', items: ['Vercel'] },
+    ],
+    highlights: [
+      '4-digit PIN access for registration desk and admin panels',
+      'Automated branded QR pass emails with live camera scanning',
+      'Real-time Google Sheets and Excel attendance synchronization',
     ],
     previewImage: previewEventQrCheckin,
     liveUrl: 'https://eventcampusgate.vercel.app',
@@ -238,19 +268,24 @@ export const PROJECTS: ProjectItem[] = [
     kind: 'project',
     kindLabel: 'Project',
     categoryLabel: 'Embedded Hardware',
-    stackLabel: 'ESP32 · Arduino IDE · OLED Display · Touch & Buzzer',
+    stackLabel: 'ESP32 · Arduino IDE · C/C++ · OLED',
     summary:
-      'A compact desktop companion robot built around the ESP32 microcontroller, combining an expressive OLED display, capacitive touch interaction, and piezo buzzer feedback with planned web control.',
-    highlights: [
-      'Compact desktop enclosure powered by ESP32 microcontroller architecture',
-      'Expressive OLED screen module for animated states and glance feedback',
-      'Integrated touch interaction and audio buzzer alerts',
-      'Designed with a future web-based control path',
+      'A compact desktop companion robot powered by ESP32 with an expressive OLED face, capacitive touch input, and piezo buzzer feedback.',
+    targetUsers: [
+      'Makers, students, and desk-setup enthusiasts interested in robotics',
+      'Built as a hands-on microcontroller and embedded-systems prototype',
+      'Architected for future wireless web-based control',
     ],
-    workflow: [
-      'Wire ESP32 controller, OLED screen, touch sensor, and buzzer',
-      'Program interaction states and display feedback in Arduino IDE',
-      'Design modular desktop form factor with future web control',
+    techStack: [
+      { layer: 'Hardware', items: ['ESP32 Microcontroller', 'Capacitive Touch Sensor', 'Piezo Buzzer'] },
+      { layer: 'Display', items: ['OLED Screen Module'] },
+      { layer: 'Firmware', items: ['C / C++', 'Arduino IDE'] },
+      { layer: 'Planned', items: ['Web Control Dashboard'] },
+    ],
+    highlights: [
+      'Expressive animated OLED states for glanceable desk feedback',
+      'Touch interaction paired with responsive audio buzzer alerts',
+      'Compact modular hardware build with upgrade path to web control',
     ],
     previewImage: previewDeskbot,
     githubUrl: PROFILE.githubUrl,
@@ -267,19 +302,24 @@ export const PROJECTS: ProjectItem[] = [
     kind: 'platform',
     kindLabel: 'Platform',
     categoryLabel: 'Student Platform',
-    stackLabel: 'Marketplace Web App · Chats · Campus Listings',
+    stackLabel: 'React · TypeScript · Express · Firebase',
     summary:
-      'CampusRelay connects students looking to pass along well-kept textbooks, electronics, stationery, apparel, bicycles, and everyday essentials directly within campus.',
-    highlights: [
-      'Browse and sell pre-owned textbooks, gear, apparel, and dorm essentials',
-      'Category filters, saved items, and sold-item toggle for clean browsing',
-      'Built-in student chat and account flows for direct campus handoffs',
-      'Deployed live on Vercel for college communities',
+      'A campus marketplace connecting students to buy, sell, and pass along textbooks, electronics, cycles, and everyday essentials directly inside college.',
+    targetUsers: [
+      'College students buying affordable textbooks, gear, and dorm items',
+      'Graduating seniors passing on essentials safely within campus',
+      'Built around trusted peer-to-peer handoffs and direct chat',
     ],
-    workflow: [
-      'List pre-owned textbooks, electronics, or everyday campus gear',
-      'Browse verified student listings by category or search',
-      'Connect via built-in chat to complete campus handoff',
+    techStack: [
+      { layer: 'Frontend', items: ['React', 'TypeScript', 'Tailwind CSS', 'Vite'] },
+      { layer: 'Backend', items: ['Node.js', 'Express'] },
+      { layer: 'Database', items: ['Firebase Firestore', 'Firebase Auth'] },
+      { layer: 'Hosting', items: ['Vercel'] },
+    ],
+    highlights: [
+      'Category browsing across books, electronics, apparel, and cycles',
+      'Saved items, sold-status toggle, and clean search filters',
+      'Integrated student accounts and built-in chat',
     ],
     previewImage: previewCampusRelay,
     liveUrl: 'https://campussrelay.vercel.app/',
@@ -296,19 +336,24 @@ export const PROJECTS: ProjectItem[] = [
     kind: 'project',
     kindLabel: 'Project',
     categoryLabel: 'AI / Vision Project',
-    stackLabel: 'Web Camera · Computer Vision · Real-Time Detection',
+    stackLabel: 'React · MediaPipe · TypeScript · Python',
     summary:
-      'A browser-based real-time camera object and face detector (BoxSight) that opens directly from any device webcam to identify and outline objects live.',
-    highlights: [
-      'Runs straight in the browser with one-tap live camera access',
-      'Real-time object and face detection overlays with clean UI',
-      'Lightweight, zero-install deployment hosted on GitHub Pages',
-      'Full source repository publicly available on GitHub',
+      'A browser-based camera object and face detector (BoxSight) that identifies and highlights objects in real time straight from your device webcam.',
+    targetUsers: [
+      'Students and developers exploring real-time computer vision in the browser',
+      'Requires zero installation — works directly from any webcam browser',
+      'Lightweight demo hosted openly on GitHub Pages',
     ],
-    workflow: [
-      'Grant browser webcam access from the live interface',
-      'Run detection pass across incoming live video frames',
-      'Highlight detected objects and faces immediately on screen',
+    techStack: [
+      { layer: 'Frontend', items: ['React', 'TypeScript', 'Tailwind CSS', 'Vite'] },
+      { layer: 'AI / Vision', items: ['MediaPipe Tasks Vision', 'Webcam MediaStream API'] },
+      { layer: 'Backend / Scripts', items: ['Python', 'Node.js', 'Express'] },
+      { layer: 'Hosting', items: ['GitHub Pages'] },
+    ],
+    highlights: [
+      'One-tap live camera start with real-time bounding boxes',
+      'Detects both everyday objects and faces directly on screen',
+      'Fast client-side inference with clean minimal interface',
     ],
     previewImage: previewObjectDetector,
     liveUrl: 'https://priyanshugupta0101.github.io/Object-Detector/',
@@ -325,19 +370,24 @@ export const PROJECTS: ProjectItem[] = [
     kind: 'platform',
     kindLabel: 'Platform',
     categoryLabel: 'E-Commerce Platform',
-    stackLabel: 'E-Commerce Web App · Vercel · Local Distribution',
+    stackLabel: 'E-Commerce Web App · Vercel · WhatsApp Orders',
     summary:
-      'Turned a personal collection of competitive exam study material into a full online bookstore covering Physics, Chemistry, Mathematics, modules, and PYQs for MHT-CET, JEE, and Class 11–12 Boards.',
-    highlights: [
-      'Structured listings for Physics, Chemistry, Math modules, and past-year papers',
-      'Shared directly across student class groups for frictionless discovery',
-      'Sold books directly to 25+ students across Mumbai',
-      'Live storefront running on Vercel',
+      'An online storefront offering affordable used and new books, modules, and PYQs for MHT-CET, JEE, and Class 11–12 Boards — sold directly to 25+ students.',
+    targetUsers: [
+      'MHT-CET, JEE, and HSC Board students looking for affordable study material',
+      'Streamlines book discovery across Mumbai student WhatsApp groups',
+      'Direct order tracking and instant WhatsApp inquiry flow',
     ],
-    workflow: [
-      'Catalog competitive exam books and condition details',
-      'Launch clean browse-and-order storefront on Vercel',
-      'Distribute through student groups and fulfill 25+ orders',
+    techStack: [
+      { layer: 'Frontend', items: ['HTML', 'CSS', 'JavaScript', 'Responsive Storefront UI'] },
+      { layer: 'Features', items: ['Catalog Search', 'Wishlist', 'Cart & Order Tracking'] },
+      { layer: 'Checkout', items: ['WhatsApp Direct Ordering'] },
+      { layer: 'Hosting', items: ['Vercel'] },
+    ],
+    highlights: [
+      'Structured listings across Physics, Chemistry, Math, and PYQs',
+      'Fast exam-tag search (HC Verma, NCERT, RD Sharma, Modules)',
+      'Fulfilled orders directly to 25+ local students',
     ],
     previewImage: previewBookstore,
     liveUrl: 'https://exambookstore.vercel.app',
@@ -354,19 +404,23 @@ export const PROJECTS: ProjectItem[] = [
     kind: 'service',
     kindLabel: 'Service',
     categoryLabel: 'Creative Service',
-    stackLabel: 'Canva · Social Media Creatives · Client Delivery',
+    stackLabel: 'Canva · Brand Design · Social Creatives',
     summary:
-      'A creative media service helping local businesses and startups stand out with sharp Instagram posters, promotional campaigns, storefront creatives, and brand visuals.',
-    highlights: [
-      'Currently serving 10 active clients across media and digital workflows',
-      'Designs promotional posters, reel graphics, and e-commerce visuals',
-      'Direct client communication and quick turnaround delivery',
-      'Paired smoothly with business websites and menu solutions',
+      'A digital media service crafting Instagram posters, promotional campaigns, and storefront visuals for local businesses — currently serving 10 active clients.',
+    targetUsers: [
+      'Local retail shops, cafes, and growing startups building an online presence',
+      'Delivers consistent social posts without hiring an in-house designer',
+      'Pairs smoothly with custom websites and digital menu builds',
     ],
-    workflow: [
-      'Understand brand tone, audience, and campaign goal',
-      'Design cohesive social and promotional creative sets',
-      'Deliver final ready-to-post assets with fast iteration',
+    techStack: [
+      { layer: 'Design', items: ['Canva', 'Brand Kits', 'Typography Systems'] },
+      { layer: 'Formats', items: ['Instagram Posters', 'Reel Graphics', 'E-Commerce Banners'] },
+      { layer: 'Delivery', items: ['Client Review & Fast Turnaround'] },
+    ],
+    highlights: [
+      'Serving 10 active clients across media and storefront campaigns',
+      'Promotional posters, reel graphics, and product visuals',
+      'Direct founder-led communication and rapid revisions',
     ],
     previewImage: previewMediaAgency,
     githubUrl: PROFILE.githubUrl,
@@ -382,19 +436,23 @@ export const PROJECTS: ProjectItem[] = [
     kind: 'project',
     kindLabel: 'Project',
     categoryLabel: 'Simulation Project',
-    stackLabel: 'MATLAB Simulink · Repeat Vision · 220 kV Protection',
+    stackLabel: 'MATLAB Simulink · Repeat Vision',
     summary:
-      'A one-dimensional power-grid protection simulation built with MATLAB Simulink and IIT Bombay’s Repeat Vision platform, finishing 7th (Top 10) at the Atomic Hackathon Grand Finale.',
-    highlights: [
-      'Models a simplified 1D power-system setup in MATLAB Simulink',
-      'Visualizes component behavior and operating conditions via Repeat Vision',
-      'Detects faults on a 220 kV line without tripping neighboring lines',
-      'Secured 7th Place (Top 10) at the IIT Bombay Grand Finale',
+      'A 1D power-grid protection simulation built for the IIT Bombay Atomic Hackathon that isolates faults on a 220 kV line without tripping neighboring lines.',
+    targetUsers: [
+      'Nuclear energy and smart-grid engineering evaluators at IIT Bombay',
+      'Demonstrates selective fault isolation on high-voltage transmission lines',
+      'Finished 7th Place (Top 10) at the Grand Finale',
     ],
-    workflow: [
-      'Configure transmission line and busbar parameters in Simulink',
-      'Run operating-condition scenarios across Repeat Vision',
-      'Verify directional fault isolation response cleanly',
+    techStack: [
+      { layer: 'Simulation', items: ['MATLAB Simulink', '1D Transmission Line Modeling'] },
+      { layer: 'Visualization', items: ['Repeat Vision (IIT Bombay)'] },
+      { layer: 'Domain', items: ['220 kV Directional Fault Protection'] },
+    ],
+    highlights: [
+      'Detects faults on the target 220 kV line reliably',
+      'Prevents unnecessary tripping across adjacent grid lines',
+      'Secured 7th Place (Top 10) at the IIT Bombay Grand Finale',
     ],
     previewImage: previewPowerGrid,
     githubUrl: PROFILE.githubUrl,
@@ -410,19 +468,24 @@ export const PROJECTS: ProjectItem[] = [
     kind: 'service',
     kindLabel: 'Service',
     categoryLabel: 'Web Service',
-    stackLabel: 'Web Development · E-Commerce · AR & QR Menus',
+    stackLabel: 'React · TypeScript · Express · Cloudflare',
     summary:
-      'End-to-end web development services delivered for local businesses, cafes, and restaurants — spanning custom storefronts, responsive websites, table-booking flows, and AR/QR digital menus.',
-    highlights: [
-      'Product-focused online storefronts built for real small businesses',
-      'AR-based virtual menus and QR-code menu systems for hospitality',
-      'Table-booking and self-service ordering experiences',
-      'End-to-end delivery from layout planning through live launch',
+      'End-to-end web development for local businesses, clinics, cafes, and restaurants — covering custom sites, e-commerce stores, and AR/QR menus.',
+    targetUsers: [
+      'Medical clinics, cafes, restaurants, and local service businesses',
+      'Includes multilingual sites (English, Hindi, Marathi) like Aayush Clinic',
+      'Designed for fast mobile bookings, menus, and customer trust',
     ],
-    workflow: [
-      'Gather business catalog, brand visuals, and ordering needs',
-      'Design responsive storefront or QR/AR menu experience',
-      'Launch, polish with client feedback, and support updates',
+    techStack: [
+      { layer: 'Frontend', items: ['React', 'TypeScript', 'Tailwind CSS', 'Vite'] },
+      { layer: 'Backend', items: ['Node.js', 'Express'] },
+      { layer: 'Solutions', items: ['E-Commerce Stores', 'AR / QR Menus', 'Booking Flows'] },
+      { layer: 'Hosting', items: ['Cloudflare Workers', 'Vercel'] },
+    ],
+    highlights: [
+      'Live client showcase: Aayush Clinic (English, Hindi & Marathi)',
+      'Custom e-commerce storefronts and AR/QR restaurant menus',
+      'Full delivery from planning through responsive live launch',
     ],
     previewImage: previewWebDev,
     liveUrl: 'https://medical-clinic.guptapriyanshu0101.workers.dev/',
